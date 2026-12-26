@@ -40,6 +40,8 @@ export interface Session {
   summary: string;
   questionAsked: boolean;
   refChallenged: string[];
+  /** Set-aside messages the finish check has already asked about. */
+  finishChallenged: string[];
   nextCase: number;
 }
 

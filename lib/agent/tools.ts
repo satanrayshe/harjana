@@ -6,7 +6,7 @@ import { citationFor, RULE_IDS, RULES, type RuleId } from "@/lib/rules/table";
 import type { CaseKind, CaseRecord, Msg, Session, ToolOutcome } from "./types";
 
 export function newSession(messages: Msg[], asOf: string): Session {
-  return { messages, asOf, cases: [], ignored: [], summary: "", questionAsked: false, refChallenged: [], nextCase: 1 };
+  return { messages, asOf, cases: [], ignored: [], summary: "", questionAsked: false, refChallenged: [], finishChallenged: [], nextCase: 1 };
 }
 
 const KINDS: CaseKind[] = ["failed_transaction", "merchant_dispute", "fraud", "out_of_scope", "needs_evidence"];
@@ -22,6 +22,8 @@ export function numbersIn(text: string): number[] {
   return (stripTokens(text).match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map((n) => Number(n.replace(/,/g, ""))).filter(Number.isFinite);
 }
 
+/** Failure wording in English, Hinglish and Hindi. Used only to prompt a second look, never to decide. */
+const FAILURE_WORDS = /fail|declin|unsuccessful|not dispensed|not received|not credited|did not credit|timed out|could not|not confirmed|not generated|asafal|\u0935\u093f\u092b\u0932|\u0905\u0938\u092b\u0932|\u0928\u0939\u0940\u0902 \u0928\u093f\u0915\u0932/i;
 const refsIn = (text: string): string[] => text.match(/\[REF_\d+\]/g) ?? [];
 
 function lookupRule(args: Record<string, unknown>): ToolOutcome {
@@ -146,6 +148,9 @@ function recordCase(s: Session, args: Record<string, unknown>): ToolOutcome {
 
   if (kind === "needs_evidence") {
     if (!base.missing) return fail("missing is required for needs_evidence: say exactly what the user must find.");
+    if (!s.questionAsked) {
+      return fail("You have not used your one question. The user may simply know this: ask with ask_user, naming the amount and what you need. Record needs_evidence only if their answer does not settle it.");
+    }
     base.verdict = "needs_evidence";
   } else if (kind === "failed_transaction") {
     if (!base.paymentType) return fail(`payment_type is required for a failed transaction. One of: ${TYPE_LIST}.`);
@@ -246,6 +251,23 @@ function finish(s: Session, args: Record<string, unknown>): ToolOutcome {
   const left = s.messages.map((m) => m.id).filter((id) => !covered.has(id));
   if (left.length) {
     return fail(`Not finished: ${left.join(", ")} ${left.length === 1 ? "is" : "are"} in no case and not ignored. Read ${left.length === 1 ? "it" : "them"} again; record a case or list under ignored with a reason.`);
+  }
+  // A failed payment with no reversal has nothing to pair with, so it is the easiest claim to drop.
+  // Anything set aside that reads like a failure, and is not part of a recorded transaction, gets one second look.
+  const byId = new Map(s.messages.map((m) => [m.id, m.text]));
+  const caseRefs = new Set(s.cases.flatMap((c) => [...c.debitIds, ...c.reversalIds]).flatMap((id) => refsIn(byId.get(id) ?? "")));
+  const doubtful = ignored
+    .map((i) => i.id)
+    .filter((id) => byId.has(id) && !s.finishChallenged.includes(id))
+    .filter((id) => {
+      const text = byId.get(id)!;
+      return FAILURE_WORDS.test(text) && numbersIn(text).length > 0 && !refsIn(text).some((r) => caseRefs.has(r));
+    });
+  if (doubtful.length) {
+    s.finishChallenged.push(...doubtful);
+    return fail(
+      `Before finishing, look again at ${doubtful.join(", ")}: ${doubtful.length === 1 ? "it mentions" : "they mention"} a failed or declined transaction and ${doubtful.length === 1 ? "is" : "are"} being set aside. If money left the account and did not come back in time, that is a claim even with no reversal message: record it. If it is not covered (nothing was debited, a seller's refund, international, fraud), record it with that kind so the user sees why. If it truly is nothing, call finish again.`,
+    );
   }
   s.ignored = ignored.filter((i) => s.messages.some((m) => m.id === i.id));
   s.summary = str(args.summary) ?? "";

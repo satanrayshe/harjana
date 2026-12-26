@@ -52,6 +52,7 @@ export async function resumeAgent(serialised: string, answer: string, model: Mod
   try {
     if (serialised.length > MAX_STATE_BYTES) throw new Error("too large");
     state = JSON.parse(serialised) as RunState;
+    state.session.finishChallenged ??= [];
     if (state.v !== 1 || !Array.isArray(state.contents) || !state.pending || !Array.isArray(state.session?.messages)) throw new Error("shape");
   } catch {
     emit({ t: "error", code: "bad_input", message: "This run cannot be resumed. Start again from your messages." });

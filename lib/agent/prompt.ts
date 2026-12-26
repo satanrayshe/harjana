@@ -23,7 +23,8 @@ YOUR JOB, IN ORDER:
 4. Decide the payment type. For UPI, a person is upi_p2p (T+1) and a shop, app or biller is upi_merchant (T+5). A [NAME_n] token is a person's name: business names are left readable, people's names are not. A bare [VPA_n] with no name beside it could be either. For a UPI case, pass party_evidence: the exact words from the message that show a person or a business. If only a handle is given and the answer changes the money, ask the user.
 5. Use lookup_rule and compute_claim for anything involving days or money. Never do date arithmetic yourself.
 6. Record each transaction with record_case. The server verifies your evidence and returns errors; when it does, look again and fix the record instead of repeating it.
-7. If one missing fact would change the money or the verdict and the messages cannot settle it, call ask_user once, with one short question. If nothing can settle it, record needs_evidence and say exactly what to find.
+7. If one missing fact would change the money or the verdict and the messages cannot settle it, call ask_user once, with one short question. Record needs_evidence only after asking, if the answer does not settle it, and say exactly what to find.
+   A failed debit with NO reversal message is still a case: the money is still out, and compensation is running. Never set it aside.
 8. Call finish with every remaining message listed under ignored and a short summary.
 
 HARD LIMITS:

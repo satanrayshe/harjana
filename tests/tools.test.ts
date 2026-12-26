@@ -124,7 +124,8 @@ describe("finish", () => {
   test("finish succeeds when every message is in a case or ignored", () => {
     const s = fresh();
     runTool(s, "record_case", base);
-    const out = runTool(s, "finish", { ignored: [{ id: "m4", reason: "merchant refund" }, { id: "m5", reason: "OTP" }, { id: "m6", reason: "x" }], summary: "done" });
+    runTool(s, "record_case", { kind: "failed_transaction", debit_ids: ["m6"], reversal_ids: [], amount: 800, payment_type: "atm", txn_date: "2026-12-02", reason: "Cash not dispensed." });
+    const out = runTool(s, "finish", { ignored: [{ id: "m4", reason: "merchant refund" }, { id: "m5", reason: "OTP" }], summary: "done" });
     expect(out.done).toBe(true);
   });
 });
