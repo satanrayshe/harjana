@@ -3,8 +3,9 @@ import { TOOL_DECLARATIONS } from "./tools";
 import type { Content, ModelClient, ModelTurn, Part } from "./loop";
 
 const BASE = "https://generativelanguage.googleapis.com/v1beta/models";
-// Fast model first: a run is 4 to 8 short turns, and the checks in tools.ts hold the model to the evidence.
-export const DEFAULT_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash"];
+// Two small, fast models. A run is 4 to 8 short turns, and the checks in tools.ts hold the model to the evidence.
+// The first has the roomier free per-minute limit; the second takes over if the first is out of quota when a run starts.
+export const DEFAULT_MODELS = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite"];
 
 export class ModelError extends Error {
   constructor(public code: "quota" | "busy" | "internal", message: string) {
@@ -38,12 +39,16 @@ async function callOnce(model: string, contents: Content[], o: GeminiOptions): P
       method: "POST",
       headers: { "content-type": "application/json", "x-goog-api-key": o.apiKey },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(o.timeoutMs ?? 30_000),
+      signal: AbortSignal.timeout(o.timeoutMs ?? 25_000),
     });
   } catch {
     throw new ModelError("busy", `${model}: no response in time`);
   }
-  if (res.status === 429) throw new ModelError("quota", `${model}: quota`);
+  if (res.status === 429) {
+    // Which limit was hit (per minute or per day) is useful to operators; it holds no user data.
+    const which = (await res.text().catch(() => "")).match(/"quotaId":\s*"([^"]+)"/)?.[1] ?? "unspecified";
+    throw new ModelError("quota", `${model}: quota (${which})`);
+  }
   if (res.status >= 500) throw new ModelError("busy", `${model}: ${res.status}`);
   if (!res.ok) throw new ModelError("internal", `${model}: HTTP ${res.status}`);
   const json = (await res.json()) as { candidates?: { content?: { parts?: Part[] } }[] };
@@ -53,29 +58,31 @@ async function callOnce(model: string, contents: Content[], o: GeminiOptions): P
 }
 
 /**
- * Tries each model in order. A model that is out of quota or overloaded is
- * skipped for the rest of the run so a multi-turn conversation stays on one
- * model once it has started (thought signatures are tied to the model).
+ * Tries each model in order until one answers, then stays on it: a
+ * conversation cannot change model part-way because thought signatures are
+ * tied to the model. Overload and per-minute quota errors get short waits and
+ * another try before the run gives up.
  */
 export function geminiClient(o: GeminiOptions): ModelClient {
   const models = [...(o.models ?? DEFAULT_MODELS)];
   let pinned: string | null = null;
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
   return {
     async generate(contents: Content[]): Promise<ModelTurn> {
       let last: ModelError = new ModelError("internal", "no model configured");
-      const order = pinned ? [pinned] : models;
-      for (const model of order) {
-        for (let attempt = 0; attempt < 2; attempt++) {
+      const waits = pinned ? [1500, 5000, 9000] : [1200];
+      for (let attempt = 0; attempt <= waits.length; attempt++) {
+        for (const model of pinned ? [pinned] : models) {
           try {
             const parts = await callOnce(model, contents, o);
             pinned = model;
             return { model, parts };
           } catch (e) {
             last = e instanceof ModelError ? e : new ModelError("internal", "unexpected");
-            if (last.code !== "busy") break;
-            await new Promise((r) => setTimeout(r, 1200));
+            if (last.code === "internal") throw last;
           }
         }
+        if (attempt < waits.length) await sleep(waits[attempt]);
       }
       throw last;
     },

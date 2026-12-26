@@ -1,5 +1,6 @@
 // Posts a built-in sample to a running Harjana server and prints the stream.
 // Usage: npx tsx scripts/try.mts [baseUrl] [inbox|question]
+import type { CaseRecord, Ignored } from "@/lib/agent/types";
 import { splitMessages } from "@/lib/inbox";
 import { redact } from "@/lib/privacy/redact";
 import { buildSamples } from "@/lib/sample";
@@ -16,7 +17,7 @@ for await (const chunk of res.body as unknown as AsyncIterable<Uint8Array>) {
     const e = JSON.parse(line);
     const at = `${((Date.now() - t0) / 1000).toFixed(1)}s`;
     if (e.t === "step") console.log(at, `#${e.n} ${e.tool} ${e.ok ? "ok" : "REJECTED"} ${JSON.stringify(e.ok ? e.args : e.result).slice(0, 230)}`);
-    else if (e.t === "done") console.log(at, "DONE", e.model, e.turns, "turns\n", e.cases.map((c: any) => `${c.caseId} ${c.kind} ${c.verdict} Rs${c.rupees} ${c.debitIds}>${c.reversalIds} ${c.paymentType} ${c.bank}`).join("\n "), "\n ignored:", e.ignored.map((i: any) => `${i.id}(${i.reason})`).join("; "), "\n", e.summary);
+    else if (e.t === "done") console.log(at, "DONE", e.model, e.turns, "turns\n", e.cases.map((c: CaseRecord) => `${c.caseId} ${c.kind} ${c.verdict} Rs${c.rupees} ${c.debitIds}>${c.reversalIds} ${c.paymentType} ${c.bank}`).join("\n "), "\n ignored:", e.ignored.map((i: Ignored) => `${i.id}(${i.reason})`).join("; "), "\n", e.summary);
     else console.log(at, JSON.stringify({ ...e, state: e.state ? `${e.state.length} chars` : undefined }).slice(0, 400));
   }
 }

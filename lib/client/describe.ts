@@ -1,0 +1,44 @@
+import type { Step } from "./run";
+import { prettyDate } from "@/lib/letters";
+import { RULES, type RuleId } from "@/lib/rules/table";
+
+const inr = (n: unknown) => `₹${Number(n).toLocaleString("en-IN")}`;
+const date = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? prettyDate(v).replace(/ \d{4}$/, "") : "?");
+const system = (v: unknown) => RULES[v as RuleId]?.system ?? String(v);
+const list = (v: unknown) => (Array.isArray(v) ? v.join(", ") : "");
+
+export interface StepLine {
+  /** What the agent did, as a verb phrase. */
+  action: string;
+  detail: string;
+}
+
+/** One plain sentence per tool call, built from the real arguments and result. */
+export function describeStep(s: Step): StepLine {
+  const a = s.args;
+  const r = s.result;
+  if (!s.ok) {
+    const what = s.tool === "finish" ? "Tried to finish; the check refused" : s.tool === "record_case" ? "Tried to record a claim; the check refused" : `${s.tool} refused`;
+    return { action: what, detail: String(r.error ?? "") };
+  }
+  switch (s.tool) {
+    case "lookup_rule":
+      return { action: "Looked up the rule", detail: `${r.system}: back within T+${r.tat_days} days, then ₹${r.rupees_per_day_late} a day (Table 1, row ${r.table_row})` };
+    case "compute_claim":
+      return {
+        action: "Counted the days",
+        detail: `${system(a.payment_type)}, debited ${date(a.txn_date)}, due back ${date(r.deadline)}, ${a.reversal_date ? `returned ${date(a.reversal_date)}` : "not returned"}: ${r.days_late} late, ${inr(r.rupees)}`,
+      };
+    case "record_case": {
+      const kind = String(a.kind).replace(/_/g, " ");
+      const verdict = r.verdict === "owed" ? `owed ${inr(r.rupees)}` : r.verdict === "not_owed" ? "returned on time, nothing owed" : r.verdict === "not_yet" ? "still inside the deadline" : r.verdict === "needs_evidence" ? "needs a fact from you" : `refused (${kind})`;
+      return { action: `Recorded ${r.recorded}`, detail: `${inr(a.amount)} from ${list(a.debit_ids)}${list(a.reversal_ids) ? `, returned in ${list(a.reversal_ids)}` : ""}: ${verdict}` };
+    }
+    case "ask_user":
+      return r.no_need_to_ask ? { action: "Wanted to ask; the check said no need", detail: String(r.why ?? "") } : { action: "Stopped to ask you", detail: String(a.question ?? "") };
+    case "finish":
+      return { action: "Finished", detail: `Every message is in a case or set aside with a reason (${r.cases} ${r.cases === 1 ? "case" : "cases"})` };
+    default:
+      return { action: s.tool, detail: "" };
+  }
+}

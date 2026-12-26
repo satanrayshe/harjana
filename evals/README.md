@@ -15,4 +15,4 @@ A run passes only if all of these hold:
 3. Each amount equals the key to the rupee.
 4. The agent asks the user a question on the two inboxes where a fact is missing (`mustAsk`), and does not ask on the others.
 
-A run that stops on a model error counts as a failure unless a retry succeeds. Over-claims (more rupees than the key) are counted separately because they are the costly mistake.
+If the provider returns a quota or overload error the runner waits and tries that run again, and stops without recording it if the provider stays down; that is the provider's state, not an answer. A run where the agent itself gives up (turn limit) is recorded as a failure. Over-claims (more rupees than the key) are counted separately because they are the costly mistake.

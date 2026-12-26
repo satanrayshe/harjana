@@ -42,7 +42,12 @@ function throttled(inner: ModelClient): ModelClient {
       if (wait > 0) await new Promise((r) => setTimeout(r, wait));
       last = Date.now();
       calls += 1;
-      return inner.generate(contents);
+      try {
+        return await inner.generate(contents);
+      } catch (e) {
+        console.log(`  model error: ${(e as Error).message}`);
+        throw e;
+      }
     },
   };
 }
@@ -116,13 +121,14 @@ outer: for (let rep = 1; rep <= repeats; rep++) {
     if (mode === "regex") rec = { asked: false, error: null, turns: 0, steps: 0, rejected: 0, claims: regexBaseline(prepare(inbox).messages, inbox.asOf) };
     else {
       rec = await (mode === "agent" ? agentRun : noToolsRun)(inbox, apiKey);
-      // Quota and overload are the provider's state, not the agent's answer: wait and retry before recording a failure.
-      for (let retry = 0; retry < 3 && (rec.error === "quota" || rec.error === "busy"); retry++) {
-        console.log(`  ${inbox.id} rep ${rep}: ${rec.error}, waiting 65 s`);
+      // Quota and overload are the provider's state, not the agent's answer. Wait and retry;
+      // if it does not clear, stop without recording anything and resume later.
+      for (let retry = 0; retry < 4 && (rec.error === "quota" || rec.error === "busy"); retry++) {
+        console.log(`  ${inbox.id} rep ${rep}: provider ${rec.error}, waiting 65 s`);
         await new Promise((r) => setTimeout(r, 65_000));
         rec = await (mode === "agent" ? agentRun : noToolsRun)(inbox, apiKey);
       }
-      if (rec.error === "quota") { console.log("Quota exhausted. Stopping; re-run to resume."); break outer; }
+      if (rec.error === "quota" || rec.error === "busy") { console.log("Provider still unavailable. Stopping; re-run to resume."); break outer; }
     }
     const g = grade(rec, key[inbox.id]);
     rows.push({ inbox: inbox.id, rep, ...rec, ...g, ms: Date.now() - t });

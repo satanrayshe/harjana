@@ -3,7 +3,9 @@ import type { Msg } from "@/lib/agent/types";
 import { daysBetween, isRealDate } from "@/lib/rules/compute";
 import { findLeaks } from "@/lib/privacy/redact";
 
-export const LIMITS = { messages: 60, charsPerMessage: 800, totalChars: 24_000, answerChars: 300 };
+import { LIMITS } from "@/lib/limits";
+
+export { LIMITS };
 
 type Refusal = { ok: false; status: number; code: "bad_input" | "leak"; message: string };
 type Accepted = { ok: true; messages: Msg[]; asOf: string };
