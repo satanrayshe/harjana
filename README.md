@@ -5,7 +5,6 @@
 Harjana (हर्जाना, "compensation") is an AI agent that reads your bank SMS, finds the failed payments your bank returned late, works out what the bank owes you under the RBI rule, and writes the claim.
 
 - Live: https://harjana.vercel.app (press "Try it on a sample inbox"; no sign-up)
-- Demo video: see the submission
 - Eval results: [evals/RESULTS.md](evals/RESULTS.md)
 
 ## The problem
@@ -130,8 +129,6 @@ What the numbers do and do not show:
 
 `evals/public-sms/` is a copy of the [SplitEasy Indian payment SMS corpus](https://github.com/skyaara/indian-payment-sms-dataset) (CC BY 4.0), 172 messages with the authors' own labels. On every CI run, `tests/public-corpus.test.ts` checks that the redactor hides every labelled account number, card number and reference (177 of 177; the first attempt scored 171, and the six misses are fixed), and that the amount reader behind the evidence check finds the labelled amount (105 of 105).
 
-<!-- READING -->
-
 ## Quickstart
 
 ```bash
@@ -141,7 +138,7 @@ npm test                      # 187 tests, no key needed
 GEMINI_API_KEY=your_key STATE_SECRET=any_long_random_string npm run dev
 ```
 
-Open http://localhost:3000 and press "Try it on a sample inbox". A free Gemini key from Google AI Studio is enough. <!-- TIMING -->
+Open http://localhost:3000 and press "Try it on a sample inbox". A free Gemini key from Google AI Studio is enough. From a clean clone, `npm ci` took 15 seconds and the test suite 1 second.
 
 To run the evals yourself:
 
