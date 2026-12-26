@@ -26,6 +26,24 @@ describe("a resumed run goes back to the model that asked the question", () => {
   });
 });
 
+describe("a model that runs out of its daily quota part-way through a run", () => {
+  test("is dropped for the next model instead of ending the run", async () => {
+    let aCalls = 0;
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      const ok = new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "hi" }] } }] }), { status: 200 });
+      if (!String(url).includes("model-a")) return ok;
+      return ++aCalls === 1 ? ok : new Response(JSON.stringify({ error: { details: [{ quotaId: "GenerateRequestsPerDayPerProjectPerModel-FreeTier" }] } }), { status: 429 });
+    }));
+    const client = geminiClient({ apiKey: "k", models: ["model-a", "model-b"] });
+    expect((await client.generate([])).model).toBe("model-a");
+    const t = Date.now();
+    expect((await client.generate([])).model).toBe("model-b");
+    expect(Date.now() - t).toBeLessThan(1000);
+    expect((await client.generate([])).model).toBe("model-b");
+    expect(aCalls).toBe(2);
+  });
+});
+
 describe("the sentence on a claim card is built from the checked figures", () => {
   const base = { caseId: "c1", kind: "failed_transaction", debitIds: ["m1"], reversalIds: ["m2"], amount: 3000, reason: "reversed 3 days late", txnDate: "2026-12-17" } as unknown as CaseRecord;
   test("late return", () => {

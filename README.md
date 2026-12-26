@@ -79,7 +79,7 @@ When the agent asks a question the run pauses. Its state travels to the browser 
 |---|---|
 | Idea, development, feasibility | The problem above; `lib/agent/`, `lib/rules/`; [evals/RESULTS.md](evals/RESULTS.md) |
 | UI/UX | https://harjana.vercel.app on a phone and a desktop; `app/page.tsx`, `components/`, `app/globals.css` |
-| Deployment and implementation | Live link; `.github/workflows/ci.yml` (lint, typecheck, 193 tests, build on Linux); `app/api/agent/route.ts`, `lib/server/guard.ts` |
+| Deployment and implementation | Live link; `.github/workflows/ci.yml` (lint, typecheck, 194 tests, build on Linux); `app/api/agent/route.ts`, `lib/server/guard.ts` |
 | Explanation and presentation | This README, the demo video, [evals/README.md](evals/README.md) |
 
 ## Does it work? The evals
@@ -136,7 +136,7 @@ What the numbers do and do not show:
 ```bash
 git clone https://github.com/satanrayshe/harjana && cd harjana
 npm ci
-npm test                      # 193 tests, no key needed
+npm test                      # 194 tests, no key needed
 GEMINI_API_KEY=your_key STATE_SECRET=any_long_random_string npm run dev
 ```
 

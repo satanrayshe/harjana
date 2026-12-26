@@ -75,6 +75,8 @@ export function geminiClient(o: GeminiOptions): ModelClient {
   const listed = [...(o.models ?? DEFAULT_MODELS)];
   const models = o.prefer && listed.includes(o.prefer) ? [o.prefer, ...listed.filter((m) => m !== o.prefer)] : listed;
   let pinned: string | null = null;
+  // Models that have said their free allowance for the day is gone.
+  const spent = new Set<string>();
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
   return {
     async generate(contents: Content[]): Promise<ModelTurn> {
@@ -83,7 +85,8 @@ export function geminiClient(o: GeminiOptions): ModelClient {
       const outOfTime = () => o.deadline !== undefined && Date.now() >= o.deadline;
       for (let attempt = 0; attempt <= waits.length; attempt++) {
         if (outOfTime()) throw new ModelError("busy", "out of time");
-        for (const model of pinned ? [pinned] : models) {
+        let moveOn = false;
+        for (const model of (pinned ? [pinned] : models).filter((m) => !spent.has(m))) {
           try {
             const more = models.length > 1 && model !== models.at(-1);
             const parts = await callOnce(model, contents, pinned || !more ? o : { ...o, timeoutMs: o.firstTimeoutMs ?? 8000 });
@@ -92,7 +95,18 @@ export function geminiClient(o: GeminiOptions): ModelClient {
           } catch (e) {
             last = e instanceof ModelError ? e : new ModelError("internal", "unexpected");
             if (last.code === "internal") throw last;
+            if (last.code === "quota" && /PerDay/.test(last.message)) {
+              spent.add(model);
+              if (pinned === model) {
+                pinned = null;
+                moveOn = spent.size < models.length;
+              }
+            }
           }
+        }
+        if (moveOn) {
+          attempt--;
+          continue;
         }
         if (attempt < waits.length && !outOfTime()) await sleep(waits[attempt]);
       }
