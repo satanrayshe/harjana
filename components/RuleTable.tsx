@@ -5,11 +5,11 @@ export function RuleTable() {
   return (
     <section aria-labelledby="rule-h">
       <h2 id="rule-h" className="font-serif text-xl font-semibold leading-snug">
-        The rule most people have never been told
+        The rule behind the claim
       </h2>
       <p className="mt-2 max-w-prose text-sm leading-relaxed">
         When money leaves your account and the payment fails, the bank has a fixed number of days to return it. After that it owes you ₹100 for every extra day,{" "}
-        <q className="font-serif italic">suo moto, without waiting for a complaint or claim from the customer</q>. Banks rarely pay it unasked.
+        <q className="font-serif italic">suo moto, without waiting for a complaint or claim from the customer</q>. If yours has not, you can claim it.
       </p>
       <table className="mt-4 w-full border-t border-ink text-left text-[13px]">
         <thead>

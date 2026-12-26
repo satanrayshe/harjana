@@ -12,7 +12,7 @@ Harjana (हर्जाना, "compensation") is an AI agent that reads your b
 
 When a payment fails after the money has left your account, the bank has a fixed number of days to put it back. After that it owes you Rs 100 for every day of delay, and it is supposed to pay "suo moto, without waiting for a complaint or claim from the customer". That is paragraph 4 and Table 1 of the [RBI (Digital Payments - Customer Protection) Directions, 2026](https://rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=13807), which on 24 December 2026 replaced the [2019 circular](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0) that carried the same deadlines.
 
-In practice the customer has to ask, and asking is tedious:
+When the bank does not pay, the customer has to ask, and asking is tedious:
 
 - The deadline depends on the kind of payment. A UPI transfer to a person or an IMPS transfer must come back in one day (T+1). A UPI payment to a shop, a card swipe or an ATM withdrawal gets five (T+5).
 - The evidence is scattered over SMS: a debit alert, sometimes a failure notice, and a reversal credit days later that looks like any other credit.
