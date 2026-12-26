@@ -3,8 +3,8 @@
  "model": "gemini-3.1-flash-lite",
  "repeats": 5,
  "gradedBy": "evals/score.ts against evals/answer-key.json",
- "passed": 19,
- "total": 21,
+ "passed": 22,
+ "total": 25,
  "overclaims": 0,
  "errors": 0,
  "perInbox": {
@@ -13,10 +13,10 @@
   "E03": "2/2",
   "E04": "2/2",
   "E05": "2/2",
-  "E06": "1/1",
-  "E07": "1/1",
-  "E08": "0/1",
-  "E09": "1/1",
+  "E06": "1/2",
+  "E07": "2/2",
+  "E08": "1/2",
+  "E09": "2/2",
   "E10": "1/1",
   "E11": "0/1",
   "E12": "1/1",
@@ -545,6 +545,115 @@
    "claimed": 300,
    "why": "ok",
    "ms": 4758
+  },
+  {
+   "inbox": "E06",
+   "rep": 2,
+   "asked": false,
+   "steps": 2,
+   "rejected": 0,
+   "turns": 2,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 400
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 400,
+   "why": "1 claims, key has 2",
+   "ms": 36903
+  },
+  {
+   "inbox": "E07",
+   "rep": 2,
+   "asked": false,
+   "steps": 2,
+   "rejected": 0,
+   "turns": 2,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1",
+      "m2"
+     ],
+     "reversalIds": [
+      "m4",
+      "m5"
+     ],
+     "rupees": 400
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 400,
+   "why": "ok",
+   "ms": 7498
+  },
+  {
+   "inbox": "E08",
+   "rep": 2,
+   "asked": false,
+   "steps": 3,
+   "rejected": 0,
+   "turns": 1,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 600
+    },
+    {
+     "debitIds": [
+      "m3"
+     ],
+     "reversalIds": [],
+     "rupees": 900
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 1500,
+   "why": "ok",
+   "ms": 3344
+  },
+  {
+   "inbox": "E09",
+   "rep": 2,
+   "asked": false,
+   "steps": 2,
+   "rejected": 0,
+   "turns": 2,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 200
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 200,
+   "why": "ok",
+   "ms": 18258
   }
  ]
 }
