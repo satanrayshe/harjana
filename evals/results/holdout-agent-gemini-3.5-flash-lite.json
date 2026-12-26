@@ -1,0 +1,94 @@
+{
+ "mode": "agent",
+ "model": "gemini-3.5-flash-lite",
+ "repeats": 2,
+ "set": "holdout",
+ "gradedBy": "evals/score.ts against evals/holdout-answer-key.json",
+ "passed": 2,
+ "total": 3,
+ "overclaims": 0,
+ "errors": 0,
+ "perInbox": {
+  "H01": "1/1",
+  "H02": "1/1",
+  "H03": "0/1",
+  "H04": "0/0",
+  "H05": "0/0",
+  "H06": "0/0"
+ },
+ "runs": [
+  {
+   "inbox": "H01",
+   "rep": 1,
+   "asked": false,
+   "steps": 5,
+   "rejected": 0,
+   "turns": 4,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [],
+     "rupees": 800
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 800,
+   "why": "ok",
+   "ms": 18269
+  },
+  {
+   "inbox": "H02",
+   "rep": 1,
+   "asked": false,
+   "steps": 8,
+   "rejected": 2,
+   "turns": 5,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m4"
+     ],
+     "rupees": 500
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 500,
+   "why": "ok",
+   "ms": 118397
+  },
+  {
+   "inbox": "H03",
+   "rep": 1,
+   "asked": true,
+   "steps": 8,
+   "rejected": 1,
+   "turns": 8,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 700
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 700,
+   "why": "asked a question that was not needed",
+   "ms": 34747
+  }
+ ]
+}

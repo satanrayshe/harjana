@@ -101,6 +101,7 @@ A run passes only if the set of claims, the cited messages, every rupee amount a
 | System | Runs passed | Per repeat (of 6) | Runs that over-claimed | Rupees over-claimed |
 |---|---|---|---|---|
 | Harjana agent (model + code tools), gemini-3.1-flash-lite | 30/30 (100%) | 6, 6, 6, 6, 6 (min 6, max 6) | 0 | 0 |
+| Harjana agent (model + code tools), gemini-3.5-flash-lite | 2/3 (67%) | 2 | 0 | 0 |
 | Regex and rules only, no model | 2/6 (33%) | 2 | 1 | 1,000 |
 
 **First scored run, before any fix (main set):**
@@ -122,6 +123,7 @@ What the numbers do and do not show:
 - All inboxes are synthetic and written by us. Real SMS is private, and we found no public set of failed-payment threads with compensation worked out.
 - In the first run, inbox E15 (a CSV) reached the model with reference numbers the server would have refused. The eval runner now goes through the server's gate, and a refusal counts as a fail.
 - The current agent's main-set run stopped at 17 of 80 runs when gemini-3.1-flash-lite's free daily quota ran out; the holdout had already finished. The first-run rows for gemini-3.5-flash-lite stopped at 10 runs for the same kind of reason. We report what ran.
+- The holdout on gemini-3.5-flash-lite, the model the live site falls back to, got through 3 runs before its daily quota ran out too: 2 passed, and the miss asked a question it did not need. Three runs say little. The 30 holdout runs on gemini-3.1-flash-lite were made before the last small changes (bank read from the sender, bare placeholders restored, the words "AI assistant" left unredacted), and have not been repeated since.
 - The no-tools and regex baselines in the third table were run on the main set only. The no-tools baseline has not been run on the holdout.
 - Quota and overload errors from the provider are retried and never scored. A run where the model itself returns nothing usable is scored as a fail.
 
