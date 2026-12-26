@@ -1,5 +1,7 @@
 import { computeClaim, isRealDate } from "@/lib/rules/compute";
 import { datesIn } from "@/lib/rules/dates";
+import { rupees } from "@/lib/format";
+import { stripTokens } from "@/lib/privacy/redact";
 import { citationFor, RULE_IDS, RULES, type RuleId } from "@/lib/rules/table";
 import type { CaseKind, CaseRecord, Msg, Session, ToolOutcome } from "./types";
 
@@ -17,12 +19,10 @@ const fail = (error: string): ToolOutcome => ({ result: { error } });
 
 /** Every plain number written in a message, with commas removed and tokens ignored. */
 export function numbersIn(text: string): number[] {
-  const clean = text.replace(/\[[A-Z]+_\d+\]/g, " ");
-  return (clean.match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map((n) => Number(n.replace(/,/g, ""))).filter(Number.isFinite);
+  return (stripTokens(text).match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map((n) => Number(n.replace(/,/g, ""))).filter(Number.isFinite);
 }
 
 const refsIn = (text: string): string[] => text.match(/\[REF_\d+\]/g) ?? [];
-const rupee = (n: number) => `Rs ${n.toLocaleString("en-IN")}`;
 
 function lookupRule(args: Record<string, unknown>): ToolOutcome {
   if (!isRule(args.payment_type)) return fail(`Unknown payment_type. Use one of: ${TYPE_LIST}.`);
@@ -68,17 +68,13 @@ function partyProblem(s: Session, c: CaseRecord, evidence: string | null, texts:
     return null; // the date error is reported by the main check
   }
   if (asPerson.rupees === asShop.rupees && asPerson.status === asShop.status) return null;
-  const stakes = `It matters here: ${rupee(asPerson.rupees)} if the payee is a person (T+1), ${rupee(asShop.rupees)} if it is a shop or biller (T+5).`;
+  const stakes = `It matters here: ${rupees(asPerson.rupees)} if the payee is a person (T+1), ${rupees(asShop.rupees)} if it is a shop or biller (T+5).`;
   const named = texts.some((t) => /\[NAME_\d+\]/.test(t));
   if (c.paymentType === "upi_p2p" && named) return null;
-  if (c.paymentType === "upi_merchant" && named && !evidence?.replace(/\[[A-Z]+_\d+\]/g, "").match(/[A-Za-z]{3,}/)) {
-    return `The message gives a person's name ([NAME_n]), which points to upi_p2p, not upi_merchant. ${stakes}`;
-  }
-  if (c.paymentType === "upi_merchant" && named && evidence && /^(upi|vpa|imps|ref)$/i.test(evidence.trim())) {
-    return `The message gives a person's name ([NAME_n]), which points to upi_p2p, not upi_merchant. ${stakes}`;
-  }
-  const words = evidence?.replace(/\[[A-Z]+_\d+\]/g, " ").trim() ?? "";
-  if (!/[A-Za-z]{3,}/.test(words)) {
+  const words = stripTokens(evidence ?? "").trim();
+  const sayNothing = !/[A-Za-z]{3,}/.test(words) || /^(upi|vpa|imps|ref)$/i.test(words);
+  if (named && sayNothing) return `The message gives a person's name ([NAME_n]), which points to upi_p2p, not upi_merchant. ${stakes}`;
+  if (sayNothing) {
     return `Nothing cited shows whether the payee is a person or a shop; a UPI handle alone does not say. ${stakes} If words in the messages settle it, record again with party_evidence quoting them exactly. If nothing does, ask the user with ask_user (pass what_if).`;
   }
   const norm = (t: string) => t.toLowerCase().replace(/\s+/g, " ");
@@ -109,7 +105,7 @@ function recordCase(s: Session, args: Record<string, unknown>): ToolOutcome {
     const found = numbersIn(byId.get(id)!.text);
     if (!found.some((n) => Math.abs(n - amount) < 0.005)) {
       return fail(
-        `${id} does not mention ${rupee(amount)}. Numbers in ${id}: ${found.join(", ") || "none"}. A debit and its reversal carry the same amount; pick the right message or drop it.`,
+        `${id} does not mention ${rupees(amount)}. Numbers in ${id}: ${found.join(", ") || "none"}. A debit and its reversal carry the same amount; pick the right message or drop it.`,
       );
     }
   }
@@ -230,7 +226,7 @@ function askUser(s: Session, args: Record<string, unknown>): ToolOutcome {
         return {
           result: {
             no_need_to_ask: true,
-            why: `Both ${w.payment_type_a} and ${w.payment_type_b} give ${a.status} and ${rupee(a.rupees)}. Record the case with either type and say so in the reason.`,
+            why: `Both ${w.payment_type_a} and ${w.payment_type_b} give ${a.status} and ${rupees(a.rupees)}. Record the case with either type and say so in the reason.`,
           },
         };
       }

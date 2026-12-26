@@ -3,17 +3,18 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ClaimFile } from "@/components/ClaimFile";
 import { Ledger } from "@/components/Ledger";
+import { quiet } from "@/components/ui";
 import { Letters } from "@/components/Letters";
 import { RuleTable } from "@/components/RuleTable";
 import type { AgentEvent, Msg } from "@/lib/agent/types";
 import { EMPTY, reduce, useAgentRun, type RunView } from "@/lib/client/run";
-import { parseCsv, splitMessages } from "@/lib/inbox";
-import { owedByBank, prettyDate } from "@/lib/letters";
+import { prepareInbox } from "@/lib/inbox";
+import { prettyDate, todayInIndia } from "@/lib/format";
+import { owedByBank } from "@/lib/letters";
 import { redact, restore, type TokenMap } from "@/lib/privacy/redact";
 import { buildSamples } from "@/lib/sample";
 import { LIMITS } from "@/lib/limits";
 
-const todayInIndia = () => new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10);
 const noop = () => () => {};
 
 interface Recorded {
@@ -56,7 +57,6 @@ function Redacted({ text }: { text: string }) {
 
 const primary =
   "bg-accent px-4 py-3 text-[15px] font-medium text-white transition-[background-color,transform] duration-150 hover:bg-accent-ink active:translate-y-px disabled:cursor-not-allowed disabled:bg-rule disabled:text-muted";
-const quiet = "border border-ink px-3 py-2.5 text-sm font-medium transition-colors duration-150 hover:bg-ink hover:text-paper disabled:cursor-not-allowed disabled:border-rule disabled:text-muted disabled:hover:bg-transparent";
 
 export default function Home() {
   const today = useSyncExternalStore(noop, todayInIndia, () => null);
@@ -73,10 +73,7 @@ export default function Home() {
   const fileRef = useRef<HTMLInputElement>(null);
   const replay = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const prepared = useMemo(() => {
-    const r = redact(csv ? csv.text : text);
-    return { messages: csv ? parseCsv(r.text) : splitMessages(r.text), map: r.map, counts: r.counts };
-  }, [text, csv]);
+  const prepared = useMemo(() => (csv ? prepareInbox(csv.text, "csv") : prepareInbox(text)), [text, csv]);
   const hidden = Object.values(prepared.counts).reduce((a, b) => a + b, 0);
   const busy = view.phase === "running";
   const samples = useMemo(() => (today ? buildSamples(today) : []), [today]);
@@ -97,7 +94,7 @@ export default function Home() {
     if (!today) return;
     stopReplay();
     setLocalError(null);
-    const r = source === undefined ? prepared : (() => { const x = redact(source); return { messages: splitMessages(x.text), map: x.map, counts: x.counts }; })();
+    const r = source === undefined ? prepared : prepareInbox(source);
     if (r.messages.length === 0) return setLocalError("Paste at least one bank message first, or try the sample inbox.");
     if (r.messages.length > LIMITS.messages) return setLocalError(`That is ${r.messages.length} messages. One run takes up to ${LIMITS.messages}; paste the ones from around the failed payment.`);
     if (r.messages.some((m) => m.text.length > LIMITS.charsPerMessage)) return setLocalError("One message is very long. Put a blank line between messages so they can be told apart.");
@@ -132,10 +129,10 @@ export default function Home() {
     } catch {
       return setLocalError("The recorded run could not be loaded. Check your connection.", "network");
     }
-    const r = redact(rec.text);
+    const r = prepareInbox(rec.text);
     setCsv(null);
     setText(rec.text);
-    setCtx({ messages: splitMessages(r.text), map: r.map, asOf: rec.asOf });
+    setCtx({ messages: r.messages, map: r.map, asOf: rec.asOf });
     setRecorded(rec);
     let v: RunView = { ...EMPTY, phase: "running", recorded: true };
     showView(v);

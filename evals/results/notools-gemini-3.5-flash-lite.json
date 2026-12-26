@@ -3,14 +3,14 @@
  "model": "gemini-3.5-flash-lite",
  "repeats": 5,
  "gradedBy": "evals/score.ts against evals/answer-key.json",
- "passed": 5,
- "total": 43,
- "overclaims": 12,
+ "passed": 6,
+ "total": 51,
+ "overclaims": 15,
  "errors": 0,
  "perInbox": {
-  "E01": "0/3",
-  "E02": "0/3",
-  "E03": "0/3",
+  "E01": "0/4",
+  "E02": "0/4",
+  "E03": "0/4",
   "E04": "0/3",
   "E05": "0/3",
   "E06": "0/3",
@@ -19,11 +19,11 @@
   "E09": "3/3",
   "E10": "0/3",
   "E11": "0/3",
-  "E12": "2/2",
-  "E13": "0/2",
-  "E14": "0/2",
-  "E15": "0/2",
-  "E16": "0/2"
+  "E12": "3/3",
+  "E13": "0/3",
+  "E14": "0/3",
+  "E15": "0/3",
+  "E16": "0/3"
  },
  "runs": [
   {
@@ -1024,6 +1024,196 @@
    "claimed": 0,
    "why": "did not ask for the missing fact",
    "ms": 6570
+  },
+  {
+   "inbox": "E12",
+   "rep": 3,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 0,
+   "why": "ok",
+   "ms": 71683
+  },
+  {
+   "inbox": "E13",
+   "rep": 3,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m2"
+     ],
+     "reversalIds": [
+      "m3",
+      "m4"
+     ],
+     "rupees": 900
+    }
+   ],
+   "pass": false,
+   "overclaim": true,
+   "claimed": 900,
+   "why": "claim m2>m3+m4 Rs 900 is not in the key",
+   "ms": 8341
+  },
+  {
+   "inbox": "E14",
+   "rep": 3,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m4"
+     ],
+     "reversalIds": [
+      "m1"
+     ],
+     "rupees": 500
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 500,
+   "why": "claim m4>m1 Rs 500 is not in the key",
+   "ms": 4645
+  },
+  {
+   "inbox": "E15",
+   "rep": 3,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m6"
+     ],
+     "rupees": 900
+    },
+    {
+     "debitIds": [
+      "m3"
+     ],
+     "reversalIds": [
+      "m5"
+     ],
+     "rupees": 200
+    }
+   ],
+   "pass": false,
+   "overclaim": true,
+   "claimed": 1100,
+   "why": "2 claims, key has 1",
+   "ms": 6929
+  },
+  {
+   "inbox": "E16",
+   "rep": 3,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 400
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 400,
+   "why": "1 claims, key has 2",
+   "ms": 6286
+  },
+  {
+   "inbox": "E01",
+   "rep": 4,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m3"
+     ],
+     "rupees": 300
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 300,
+   "why": "claim m1>m3 Rs 300 is not in the key",
+   "ms": 7994
+  },
+  {
+   "inbox": "E02",
+   "rep": 4,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m4"
+     ],
+     "rupees": 1100
+    }
+   ],
+   "pass": false,
+   "overclaim": true,
+   "claimed": 1100,
+   "why": "claim m1>m4 Rs 1100 is not in the key",
+   "ms": 4843
+  },
+  {
+   "inbox": "E03",
+   "rep": 4,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 0,
+   "why": "0 claims, key has 1",
+   "ms": 6644
   }
  ]
 }

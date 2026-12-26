@@ -1,3 +1,4 @@
+import { stripTokens } from "@/lib/privacy/redact";
 import { isRealDate } from "./compute";
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
@@ -33,7 +34,7 @@ const PATTERN = new RegExp(
  * day-first is impossible (12-25-26).
  */
 export function datesIn(text: string, asOf: string): string[] {
-  const clean = text.replace(/\[[A-Z]+_\d+\]/g, " ");
+  const clean = stripTokens(text);
   const out: string[] = [];
   for (const m of clean.matchAll(PATTERN)) {
     let d: string | null = null;

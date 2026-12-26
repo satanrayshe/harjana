@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { Msg } from "@/lib/agent/types";
-import { bankComplaint, escalationDates, followUpIcs, ombudsmanDraft, prettyDate, UNKNOWN_BANK, type BankGroup } from "@/lib/letters";
+import { prettyDate } from "@/lib/format";
+import { bankComplaint, escalationDates, followUpIcs, ombudsmanDraft, UNKNOWN_BANK, type BankGroup } from "@/lib/letters";
+import { quiet } from "./ui";
 
 function download(name: string, text: string, type: string) {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -13,7 +15,6 @@ function download(name: string, text: string, type: string) {
 }
 
 const field = "mt-1 w-full border border-rule bg-sheet px-2.5 py-2 text-sm";
-const quiet = "border border-ink px-3 py-2 text-sm font-medium transition-colors duration-150 hover:bg-ink hover:text-paper";
 
 /** Letters are built in the browser from the validated cases; the real account details are put back here. */
 export function Letters({ group, messages, asOf, show }: { group: BankGroup; messages: Msg[]; asOf: string; show: (s: string) => string }) {

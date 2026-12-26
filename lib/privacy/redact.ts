@@ -108,8 +108,15 @@ export function redact(input: string, known: TokenMap = {}): { text: string; map
   return { text, map, counts };
 }
 
+const TOKEN = /\[(?:EMAIL|VPA|ACCT|PHONE|REF|NAME)_\d+\]/g;
+
 export function restore(text: string, map: TokenMap): string {
-  return text.replace(/\[(?:EMAIL|VPA|ACCT|PHONE|REF|NAME)_\d+\]/g, (t) => map[t] ?? t);
+  return text.replace(TOKEN, (t) => map[t] ?? t);
+}
+
+/** The text with every placeholder blanked, for code that reads numbers or words out of a message. */
+export function stripTokens(text: string): string {
+  return text.replace(TOKEN, " ");
 }
 
 export interface Leak {

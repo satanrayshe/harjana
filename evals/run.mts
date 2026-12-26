@@ -7,9 +7,9 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { geminiClient } from "@/lib/agent/gemini";
 import { resumeAgent, runAgent, type Content, type ModelClient } from "@/lib/agent/loop";
 import { SYSTEM_PROMPT } from "@/lib/agent/prompt";
-import type { AgentEvent, Msg } from "@/lib/agent/types";
-import { parseCsv, splitMessages } from "@/lib/inbox";
-import { redact, type TokenMap } from "@/lib/privacy/redact";
+import type { AgentEvent } from "@/lib/agent/types";
+import { prepareInbox } from "@/lib/inbox";
+import { redact } from "@/lib/privacy/redact";
 import { regexBaseline } from "./baselines/regex";
 import { grade, type Claim, type KeyEntry, type RunRecord } from "./score";
 
@@ -27,11 +27,7 @@ const inboxes = (JSON.parse(readFileSync(here("inboxes.json"), "utf8")) as Inbox
 const key = JSON.parse(readFileSync(here("answer-key.json"), "utf8")) as Record<string, KeyEntry>;
 
 /** Exactly what the browser does before anything is sent. */
-function prepare(inbox: Inbox): { messages: Msg[]; map: TokenMap } {
-  if (inbox.csv) { const r = redact(inbox.csv); return { messages: parseCsv(r.text), map: r.map }; }
-  const r = redact(inbox.messages!.join("\n\n"));
-  return { messages: splitMessages(r.text), map: r.map };
-}
+const prepare = (inbox: Inbox) => (inbox.csv ? prepareInbox(inbox.csv, "csv") : prepareInbox(inbox.messages!.join("\n\n")));
 
 let last = 0;
 let calls = 0;

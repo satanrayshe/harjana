@@ -1,8 +1,8 @@
 import type { Step } from "./run";
-import { prettyDate } from "@/lib/letters";
+import { inr as inrNumber, prettyDate } from "@/lib/format";
 import { RULES, type RuleId } from "@/lib/rules/table";
 
-const inr = (n: unknown) => `₹${Number(n).toLocaleString("en-IN")}`;
+const inr = (n: unknown) => inrNumber(Number(n));
 const date = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? prettyDate(v).replace(/ \d{4}$/, "") : "?");
 const system = (v: unknown) => RULES[v as RuleId]?.system ?? String(v);
 const list = (v: unknown) => (Array.isArray(v) ? v.join(", ") : "");

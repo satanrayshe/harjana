@@ -1,15 +1,15 @@
 // Posts a built-in sample to a running Harjana server and prints the stream.
 // Usage: npx tsx scripts/try.mts [baseUrl] [inbox|question]
 import type { CaseRecord, Ignored } from "@/lib/agent/types";
-import { splitMessages } from "@/lib/inbox";
-import { redact } from "@/lib/privacy/redact";
+import { todayInIndia } from "@/lib/format";
+import { prepareInbox } from "@/lib/inbox";
 import { buildSamples } from "@/lib/sample";
 
 const base = process.argv[2] ?? "http://localhost:3000";
-const today = new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10);
+const today = todayInIndia();
 const sample = buildSamples(today).find((s) => s.id === (process.argv[3] ?? "inbox"))!;
 const t0 = Date.now();
-const res = await fetch(`${base}/api/agent`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: splitMessages(redact(sample.text).text), asOf: today }) });
+const res = await fetch(`${base}/api/agent`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: prepareInbox(sample.text).messages, asOf: today }) });
 console.log(res.status, res.headers.get("content-type"));
 const dec = new TextDecoder();
 for await (const chunk of res.body as unknown as AsyncIterable<Uint8Array>) {

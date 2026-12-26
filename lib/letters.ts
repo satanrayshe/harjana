@@ -3,6 +3,7 @@
 // browser puts the real values back with restore() before showing it.
 
 import type { CaseRecord, Msg } from "@/lib/agent/types";
+import { prettyDate, rupees } from "@/lib/format";
 import { addDays } from "@/lib/rules/compute";
 import { citationFor, RULES, SUO_MOTO_QUOTE } from "@/lib/rules/table";
 
@@ -21,9 +22,6 @@ export interface BankGroup {
   running: boolean;
 }
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-export const prettyDate = (iso: string): string => `${Number(iso.slice(8, 10))} ${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
-export const rupees = (n: number): string => `Rs ${n.toLocaleString("en-IN")}`;
 export const UNKNOWN_BANK = "[your bank's name]";
 
 /** Cases with money owed, grouped by the bank that owes it, largest first. */

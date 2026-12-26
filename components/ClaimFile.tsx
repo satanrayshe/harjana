@@ -2,10 +2,10 @@
 import { useEffect, useState } from "react";
 import type { CaseRecord, Msg } from "@/lib/agent/types";
 import type { RunResult } from "@/lib/client/run";
-import { owedByBank, prettyDate } from "@/lib/letters";
+import { inr, prettyDate } from "@/lib/format";
+import { owedByBank } from "@/lib/letters";
 import { citationFor, RULES } from "@/lib/rules/table";
 
-const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 function useCountUp(target: number): number {
   const [value, setValue] = useState(0);

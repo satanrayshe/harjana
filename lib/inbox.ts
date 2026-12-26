@@ -1,4 +1,5 @@
 import type { Msg } from "@/lib/agent/types";
+import { redact, type TokenMap } from "@/lib/privacy/redact";
 
 const number = (texts: string[]): Msg[] => texts.map((text, i) => ({ id: `m${i + 1}`, text }));
 
@@ -46,4 +47,16 @@ export function parseCsv(text: string): Msg[] {
         .join(" | "),
     ),
   );
+}
+
+export interface Prepared {
+  messages: Msg[];
+  map: TokenMap;
+  counts: ReturnType<typeof redact>["counts"];
+}
+
+/** Redact first, then split: the one path from raw text to what is sent. */
+export function prepareInbox(raw: string, kind: "sms" | "csv" = "sms"): Prepared {
+  const r = redact(raw);
+  return { messages: kind === "csv" ? parseCsv(r.text) : splitMessages(r.text), map: r.map, counts: r.counts };
 }

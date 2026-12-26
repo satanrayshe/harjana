@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { geminiClient, ModelError } from "@/lib/agent/gemini";
 import { resumeAgent, runAgent, type ModelClient } from "@/lib/agent/loop";
 import type { AgentEvent } from "@/lib/agent/types";
+import { todayInIndia } from "@/lib/format";
 import { checkRun, leakRefusal, LIMITS, RateLimiter, signState, verifyState } from "@/lib/server/guard";
 
 export const runtime = "nodejs";
@@ -11,7 +12,6 @@ export const maxDuration = 120;
 // Nothing is written to disk or to a database, and message text is never logged.
 const limiter = new RateLimiter({ perKey: 8, windowMs: 10 * 60_000, globalPerDay: 300 });
 
-const todayInIndia = () => new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10);
 const json = (body: unknown, status: number, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...headers } });
 
