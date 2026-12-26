@@ -11,9 +11,10 @@ const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z0-9.-]*[A-Za-z]/g;
 const VPA = /[A-Za-z0-9._-]{2,}@[A-Za-z][A-Za-z0-9]+/g;
 const CARD_GROUPS = /\b\d{4}[ -]\d{4}[ -]\d{4}[ -]\d{4}\b/g;
 const REF =
-  /(\b(?:ref(?:erence)?|rrn|utr|txn|transaction)\b\.?\s*(?:no|id|number|num)?\.?\s*[:#-]?\s*)((?=[A-Za-z0-9]*\d)[A-Za-z0-9]{8,})/gi;
+  /(\b(?:ref(?:erence)?|rrn|utr|txn|transaction|id)\b\.?\s*(?:no|id|number|num)?\.?\s*[:#-]?\s*)((?=[A-Za-z0-9]*\d)[A-Za-z0-9]{8,})/gi;
 const PHONE = /(?<!\d)(?:\+91[\s-]?|91[\s-]?|0)?[6-9]\d{4}[\s-]?\d{5}(?!\d)/g;
-const ACCT_MASK = /(?<![A-Za-z0-9[_])[xX*]+[\s-]?\d{3,}\b/g;
+// XX1234, **9087, and masks that keep leading digits such as 4xxx5006.
+const ACCT_MASK = /(?<![A-Za-z0-9[_])(?:\d{1,8}[xX*]{2,}|[xX*]+)[\s-]?\d{3,}\b/g;
 const ACCT_KEYWORD = /(\b(?:a\/c|acct?|account|card)\s*(?:no\.?|number|ending(?:\s+with)?)?\s*[:-]?\s*)(\d{3,})/gi;
 const LONG_NUMBER = /(?<![\d.,[_A-Za-z])\d{9,}(?!\d)/g;
 // A name word carries no full stop, so "to Rohan Verma. Ref 123" stops at Verma. Initials ("R. Kumar") are allowed.
