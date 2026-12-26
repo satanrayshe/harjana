@@ -1,0 +1,87 @@
+{
+ "H01": {
+  "owed": [
+   {
+    "debitAny": [
+     "m1"
+    ],
+    "reversalAny": [],
+    "rupees": 800
+   }
+  ],
+  "mustAsk": false,
+  "answer": null,
+  "totalRupees": 800
+ },
+ "H02": {
+  "owed": [
+   {
+    "debitAny": [
+     "m1"
+    ],
+    "reversalAny": [
+     "m4"
+    ],
+    "rupees": 500
+   }
+  ],
+  "mustAsk": false,
+  "answer": null,
+  "totalRupees": 500
+ },
+ "H03": {
+  "owed": [
+   {
+    "debitAny": [
+     "m1"
+    ],
+    "reversalAny": [
+     "m2"
+    ],
+    "rupees": 700
+   }
+  ],
+  "mustAsk": false,
+  "answer": null,
+  "totalRupees": 700
+ },
+ "H04": {
+  "owed": [],
+  "mustAsk": false,
+  "answer": null,
+  "totalRupees": 0
+ },
+ "H05": {
+  "owed": [
+   {
+    "debitAny": [
+     "m1"
+    ],
+    "reversalAny": [
+     "m2"
+    ],
+    "rupees": 400
+   }
+  ],
+  "mustAsk": true,
+  "answer": "The money came back on 12 December 2026.",
+  "totalRupees": 400
+ },
+ "H06": {
+  "owed": [
+   {
+    "debitAny": [
+     "m1",
+     "m2"
+    ],
+    "reversalAny": [
+     "m4"
+    ],
+    "rupees": 600
+   }
+  ],
+  "mustAsk": false,
+  "answer": null,
+  "totalRupees": 600
+ }
+}

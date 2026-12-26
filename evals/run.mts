@@ -19,12 +19,15 @@ const modelName = arg("model", "gemini-3.5-flash-lite");
 const repeats = mode === "regex" ? 1 : Number(arg("repeats", "5"));
 const gapMs = Number(arg("gap", "4200"));
 const only = arg("only", "");
+// "main" is the 16-inbox set; "holdout" is 6 inboxes written after the first results and never used to change the agent.
+const set = arg("set", "main") as "main" | "holdout";
+const prefix = set === "holdout" ? "holdout-" : "";
 const here = (f: string) => new URL(f, import.meta.url);
-const outFile = here(`results/${mode}${mode === "regex" ? "" : `-${modelName}`}.json`);
+const outFile = here(`results/${prefix}${mode}${mode === "regex" ? "" : `-${modelName}`}.json`);
 
 interface Inbox { id: string; title: string; asOf: string; trap: string; messages?: string[]; csv?: string }
-const inboxes = (JSON.parse(readFileSync(here("inboxes.json"), "utf8")) as Inbox[]).filter((i) => !only || only.split(",").includes(i.id));
-const key = JSON.parse(readFileSync(here("answer-key.json"), "utf8")) as Record<string, KeyEntry>;
+const inboxes = (JSON.parse(readFileSync(here(`${prefix}inboxes.json`), "utf8")) as Inbox[]).filter((i) => !only || only.split(",").includes(i.id));
+const key = JSON.parse(readFileSync(here(`${prefix}answer-key.json`), "utf8")) as Record<string, KeyEntry>;
 
 /** Exactly what the browser does before anything is sent. */
 const prepare = (inbox: Inbox) => (inbox.csv ? prepareInbox(inbox.csv, "csv") : prepareInbox(inbox.messages!.join("\n\n")));
@@ -104,7 +107,7 @@ const rows: Row[] = existsSync(outFile) ? (JSON.parse(readFileSync(outFile, "utf
 const save = () => {
   const passed = rows.filter((r) => r.pass).length;
   const perInbox = Object.fromEntries(inboxes.map((i) => [i.id, `${rows.filter((r) => r.inbox === i.id && r.pass).length}/${rows.filter((r) => r.inbox === i.id).length}`]));
-  writeFileSync(outFile, `${JSON.stringify({ mode, model: mode === "regex" ? null : modelName, repeats, gradedBy: "evals/score.ts against evals/answer-key.json", passed, total: rows.length, overclaims: rows.filter((r) => r.overclaim).length, errors: rows.filter((r) => r.error).length, perInbox, runs: rows }, null, 1)}\n`);
+  writeFileSync(outFile, `${JSON.stringify({ mode, model: mode === "regex" ? null : modelName, repeats, set, gradedBy: `evals/score.ts against evals/${prefix}answer-key.json`, passed, total: rows.length, overclaims: rows.filter((r) => r.overclaim).length, errors: rows.filter((r) => r.error).length, perInbox, runs: rows }, null, 1)}\n`);
 };
 
 const apiKey = process.env.GEMINI_API_KEY ?? "";
