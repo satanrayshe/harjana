@@ -1,3 +1,4 @@
+import type { CaseRecord } from "@/lib/agent/types";
 import type { Step } from "./run";
 import { inr as inrNumber, prettyDate } from "@/lib/format";
 import { RULES, type RuleId } from "@/lib/rules/table";
@@ -6,6 +7,19 @@ const inr = (n: unknown) => inrNumber(Number(n));
 const date = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? prettyDate(v).replace(/ \d{4}$/, "") : "?");
 const system = (v: unknown) => RULES[v as RuleId]?.system ?? String(v);
 const list = (v: unknown) => (Array.isArray(v) ? v.join(", ") : "");
+
+/** What the code worked out for a case, in one sentence. Null when no claim was computed. */
+export function caseSentence(c: CaseRecord): string | null {
+  const r = c.result;
+  if (!r) return null;
+  const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
+  const T = prettyDate(r.txnDate);
+  const due = prettyDate(r.deadline);
+  if (r.daysLate > 0 && r.reversalDate) return `Debited ${T} and due back by ${due}. It came back on ${prettyDate(r.reversalDate)}, ${days(r.daysLate)} late: ${inrNumber(r.rupees)}.`;
+  if (r.daysLate > 0) return `Debited ${T} and due back by ${due}. No return in these messages as of ${prettyDate(r.asOf)}: ${days(r.daysLate)} late so far, ${inrNumber(r.rupees)}.`;
+  if (r.reversalDate) return `Debited ${T} and back on ${prettyDate(r.reversalDate)}, within the ${due} deadline. Nothing is owed.`;
+  return `Debited ${T}. The bank has until ${due} to return it, so nothing is owed yet.`;
+}
 
 export interface StepLine {
   /** What the agent did, as a verb phrase. */

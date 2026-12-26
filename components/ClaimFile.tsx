@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import type { CaseRecord, Msg } from "@/lib/agent/types";
 import type { RunResult } from "@/lib/client/run";
+import { caseSentence } from "@/lib/client/describe";
 import { inr, prettyDate } from "@/lib/format";
 import { owedByBank } from "@/lib/letters";
 import { daysBetween, type ClaimResult } from "@/lib/rules/compute";
@@ -98,7 +99,7 @@ function CaseCard({ c, texts, show }: { c: CaseRecord; texts: Map<string, string
         </dl>
       )}
       {r && <Timeline r={r} />}
-      <p className="mt-3 text-sm leading-relaxed">{show(c.reason)}</p>
+      <p className="mt-3 text-sm leading-relaxed">{caseSentence(c) ?? show(c.reason)}</p>
       {c.missing && <p className="mt-1.5 text-sm leading-relaxed">To settle it, find: {show(c.missing)}</p>}
       {!r && KIND_NOTE[c.kind] && <p className="mt-1.5 text-sm leading-relaxed text-muted">{KIND_NOTE[c.kind]}</p>}
       <details className="mt-2.5 text-[13px]">
@@ -107,6 +108,11 @@ function CaseCard({ c, texts, show }: { c: CaseRecord; texts: Map<string, string
           {r && " and the rule"}
         </summary>
         <div className="mt-2 space-y-2 border-l-2 border-rule pl-3">
+          {r && (
+            <p className="text-[13px] leading-relaxed">
+              <span className="label">The agent&rsquo;s note</span> {show(c.reason)}
+            </p>
+          )}
           {[...c.debitIds, ...c.reversalIds].map((id) => (
             <p key={id} className="font-mono text-xs leading-relaxed [overflow-wrap:anywhere]">
               <span className="text-muted">{id}</span> {show(texts.get(id) ?? "")}

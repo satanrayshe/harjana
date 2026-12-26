@@ -80,7 +80,7 @@ if (process.argv[1]?.endsWith("report.mts")) {
 
   // The README carries the three summary tables between two markers; the per-inbox grids stay in RESULTS.md.
   const block = [
-    "**Current agent, main set (16 inboxes x 5 repeats):**",
+    "**Current agent, main set (16 inboxes; five repeats planned, see the run counts):**",
     "",
     table(main),
     "",

@@ -17,6 +17,8 @@ export class ModelError extends Error {
 export interface GeminiOptions {
   apiKey: string;
   models?: string[];
+  /** Tried first: the model a paused run was on. */
+  prefer?: string;
   timeoutMs?: number;
   /** Timeout while the run is still choosing a model: a slow first choice is dropped for the next one. */
   firstTimeoutMs?: number;
@@ -64,13 +66,14 @@ async function callOnce(model: string, contents: Content[], o: GeminiOptions): P
 }
 
 /**
- * Tries each model in order until one answers, then stays on it: a
- * conversation cannot change model part-way because thought signatures are
- * tied to the model. Overload and per-minute quota errors get short waits and
+ * Tries each model in order until one answers, then stays on it for the rest
+ * of the request. A run resumed after a question asks for the same model
+ * first and moves to the next only if that one is out of quota. Overload and per-minute quota errors get short waits and
  * another try before the run gives up.
  */
 export function geminiClient(o: GeminiOptions): ModelClient {
-  const models = [...(o.models ?? DEFAULT_MODELS)];
+  const listed = [...(o.models ?? DEFAULT_MODELS)];
+  const models = o.prefer && listed.includes(o.prefer) ? [o.prefer, ...listed.filter((m) => m !== o.prefer)] : listed;
   let pinned: string | null = null;
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
   return {

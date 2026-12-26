@@ -33,6 +33,18 @@ interface RunState {
   steps: number;
   /** Tool responses from the paused turn, waiting for the user's answer to join them. */
   pending: { responses: Part[]; askId?: string; askIndex: number } | null;
+  /** The model that answered, so a resumed run can go back to it. */
+  model?: string;
+}
+
+/** The model a paused run was on, read from its (already verified) state. */
+export function modelOfState(serialised: string): string | null {
+  try {
+    const m = (JSON.parse(serialised) as RunState).model;
+    return typeof m === "string" && m.length < 80 ? m : null;
+  } catch {
+    return null;
+  }
 }
 
 type Emit = (e: AgentEvent) => void;
@@ -88,6 +100,7 @@ async function drive(state: RunState, model: ModelClient, emit: Emit): Promise<v
       const turn = await model.generate(state.contents);
       if (!modelName) {
         modelName = turn.model;
+        state.model = modelName;
         emit({ t: "start", model: modelName, asOf: s.asOf, messages: s.messages.length });
       }
       state.contents.push({ role: "model", parts: turn.parts });

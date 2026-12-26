@@ -14,7 +14,7 @@ export function Ledger({ view, show, messageCount }: { view: RunView; show: (s: 
         </h2>
         <p className="font-mono text-[11px] text-muted" aria-live="polite">
           {view.model ?? "starting"}
-          {view.steps.length > 0 && ` · ${view.steps.length} tool calls`}
+          {view.steps.length > 0 && ` · ${view.steps.length} tool ${view.steps.length === 1 ? "call" : "calls"}`}
           {refused > 0 && ` · ${refused} refused by checks`}
         </p>
       </div>

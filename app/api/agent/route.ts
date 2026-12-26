@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { geminiClient, ModelError } from "@/lib/agent/gemini";
-import { resumeAgent, runAgent, type ModelClient } from "@/lib/agent/loop";
+import { modelOfState, resumeAgent, runAgent, type ModelClient } from "@/lib/agent/loop";
 import type { AgentEvent } from "@/lib/agent/types";
 import { todayInIndia } from "@/lib/format";
 import { checkRun, leakRefusal, LIMITS, RateLimiter, signState, verifyState } from "@/lib/server/guard";
@@ -31,12 +31,14 @@ export async function POST(req: Request): Promise<Response> {
   const secret = process.env.STATE_SECRET ?? createHash("sha256").update(`harjana-state:${apiKey}`).digest("hex");
   const resume = body && typeof body === "object" && "state" in body ? (body as { state: unknown; answer: unknown }) : null;
   let start: (emit: (e: AgentEvent) => void) => Promise<void>;
-  const gemini = geminiClient({ apiKey, deadline: Date.now() + 95_000, models: process.env.GEMINI_MODELS?.split(",").map((m) => m.trim()).filter(Boolean) });
+  let prefer: string | undefined;
+  const client = () => geminiClient({ apiKey, prefer, deadline: Date.now() + 95_000, models: process.env.GEMINI_MODELS?.split(",").map((m) => m.trim()).filter(Boolean) });
   // If the browser goes away, stop spending model calls on a run nobody will read.
+  let gemini: ModelClient | undefined;
   const model: ModelClient = {
     generate(contents) {
       if (req.signal.aborted) throw new ModelError("busy", "client disconnected");
-      return gemini.generate(contents);
+      return (gemini ??= client()).generate(contents);
     },
   };
 
@@ -47,6 +49,7 @@ export async function POST(req: Request): Promise<Response> {
     if (leak) return json({ code: leak.code, message: leak.message }, leak.status);
     const state = typeof resume.state === "string" ? verifyState(resume.state, secret) : null;
     if (!state) return json({ code: "bad_input", message: "This run cannot be resumed. Start again from your messages." }, 400);
+    prefer = modelOfState(state) ?? undefined;
     start = (emit) => resumeAgent(state, answer, model, emit);
   } else {
     const checked = checkRun(body, todayInIndia());
