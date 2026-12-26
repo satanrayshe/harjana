@@ -23,6 +23,8 @@ export interface GeminiOptions {
   temperature?: number;
   /** Ask for a JSON reply (used by the no-tools baseline). */
   json?: boolean;
+  /** Epoch ms after which no new call or retry is started, so a run ends cleanly before the platform cuts it off. */
+  deadline?: number;
 }
 
 async function callOnce(model: string, contents: Content[], o: GeminiOptions): Promise<Part[]> {
@@ -39,7 +41,7 @@ async function callOnce(model: string, contents: Content[], o: GeminiOptions): P
       method: "POST",
       headers: { "content-type": "application/json", "x-goog-api-key": o.apiKey },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(o.timeoutMs ?? 25_000),
+      signal: AbortSignal.timeout(Math.max(1000, Math.min(o.timeoutMs ?? 25_000, (o.deadline ?? Infinity) - Date.now()))),
     });
   } catch {
     throw new ModelError("busy", `${model}: no response in time`);
@@ -52,9 +54,10 @@ async function callOnce(model: string, contents: Content[], o: GeminiOptions): P
   if (res.status >= 500) throw new ModelError("busy", `${model}: ${res.status}`);
   if (!res.ok) throw new ModelError("internal", `${model}: HTTP ${res.status}`);
   const json = (await res.json()) as { candidates?: { content?: { parts?: Part[] } }[] };
+  // A 200 with nothing in it is the model's own doing (a malformed tool call, a blocked reply), not an outage.
+  // It counts as a turn that did nothing, so it is never retried away.
   const parts = json.candidates?.[0]?.content?.parts;
-  if (!parts?.length) throw new ModelError("busy", `${model}: empty reply`);
-  return parts;
+  return parts?.length ? parts : [{ text: "" }];
 }
 
 /**
@@ -71,7 +74,9 @@ export function geminiClient(o: GeminiOptions): ModelClient {
     async generate(contents: Content[]): Promise<ModelTurn> {
       let last: ModelError = new ModelError("internal", "no model configured");
       const waits = pinned ? [1500, 5000, 9000] : [1200];
+      const outOfTime = () => o.deadline !== undefined && Date.now() >= o.deadline;
       for (let attempt = 0; attempt <= waits.length; attempt++) {
+        if (outOfTime()) throw new ModelError("busy", "out of time");
         for (const model of pinned ? [pinned] : models) {
           try {
             const parts = await callOnce(model, contents, o);
@@ -82,7 +87,7 @@ export function geminiClient(o: GeminiOptions): ModelClient {
             if (last.code === "internal") throw last;
           }
         }
-        if (attempt < waits.length) await sleep(waits[attempt]);
+        if (attempt < waits.length && !outOfTime()) await sleep(waits[attempt]);
       }
       throw last;
     },

@@ -9,6 +9,7 @@ import { resumeAgent, runAgent, type Content, type ModelClient } from "@/lib/age
 import { SYSTEM_PROMPT } from "@/lib/agent/prompt";
 import type { AgentEvent } from "@/lib/agent/types";
 import { prepareInbox } from "@/lib/inbox";
+import { checkRun } from "@/lib/server/guard";
 import { redact } from "@/lib/privacy/redact";
 import { regexBaseline } from "./baselines/regex";
 import { grade, type Claim, type KeyEntry, type RunRecord } from "./score";
@@ -29,8 +30,17 @@ interface Inbox { id: string; title: string; asOf: string; trap: string; message
 const inboxes = (JSON.parse(readFileSync(here(`${prefix}inboxes.json`), "utf8")) as Inbox[]).filter((i) => !only || only.split(",").includes(i.id));
 const key = JSON.parse(readFileSync(here(`${prefix}answer-key.json`), "utf8")) as Record<string, KeyEntry>;
 
-/** Exactly what the browser does before anything is sent. */
-const prepare = (inbox: Inbox) => (inbox.csv ? prepareInbox(inbox.csv, "csv") : prepareInbox(inbox.messages!.join("\n\n")));
+/**
+ * Exactly what happens to a real run: the browser prepares the text, then the
+ * server's own gate (lib/server/guard.ts) decides whether to accept it. An
+ * inbox the server would refuse is a failed run, not a skipped one.
+ */
+function prepare(inbox: Inbox) {
+  const p = inbox.csv ? prepareInbox(inbox.csv, "csv") : prepareInbox(inbox.messages!.join("\n\n"));
+  const gate = checkRun({ messages: p.messages, asOf: inbox.asOf }, inbox.asOf);
+  return { ...p, messages: gate.ok ? gate.messages : p.messages, refused: gate.ok ? null : gate.code };
+}
+const REFUSED = (code: string) => ({ asked: false, turns: 0, steps: 0, rejected: 0, error: `server refused the input (${code})`, claims: [] });
 
 let last = 0;
 let calls = 0;
@@ -54,7 +64,8 @@ function throttled(inner: ModelClient): ModelClient {
 interface Row extends RunRecord { inbox: string; rep: number; pass: boolean; overclaim: boolean; claimed: number; why: string; turns: number; steps: number; rejected: number; ms: number }
 
 async function agentRun(inbox: Inbox, apiKey: string): Promise<RunRecord & { turns: number; steps: number; rejected: number }> {
-  const { messages, map } = prepare(inbox);
+  const { messages, map, refused } = prepare(inbox);
+  if (refused) return REFUSED(refused);
   const model = throttled(geminiClient({ apiKey, models: [modelName] }));
   const events: AgentEvent[] = [];
   const emit = (e: AgentEvent) => events.push(e);
@@ -79,7 +90,8 @@ Reply with JSON only: {"question": string or null, "claims": [{"debit_ids": [mes
 List only claims where rupees is greater than 0. If one missing fact would change the money and the messages cannot settle it, set "question" to one short question and leave "claims" empty; you will get the answer and can then reply again.`;
 
 async function noToolsRun(inbox: Inbox, apiKey: string): Promise<RunRecord & { turns: number; steps: number; rejected: number }> {
-  const { messages, map } = prepare(inbox);
+  const { messages, map, refused } = prepare(inbox);
+  if (refused) return REFUSED(refused);
   const model = throttled(geminiClient({ apiKey, models: [modelName], tools: false, json: true, system: NOTOOLS_SYSTEM }));
   const body = messages.map((m) => `<message id="${m.id}">\n${m.text}\n</message>`).join("\n");
   const contents: Content[] = [{ role: "user", parts: [{ text: `Run date (as of): ${inbox.asOf}.\n<inbox>\n${body}\n</inbox>` }] }];

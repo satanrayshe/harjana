@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 
 // Nothing is written to disk or to a database, and message text is never logged.
-const limiter = new RateLimiter({ perKey: 8, windowMs: 10 * 60_000, globalPerDay: 300 });
+const limiter = new RateLimiter({ perKey: 8, windowMs: 10 * 60_000, globalPerDay: 300, perKeyPerDay: 40 });
 
 const json = (body: unknown, status: number, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...headers } });
@@ -31,7 +31,7 @@ export async function POST(req: Request): Promise<Response> {
   const secret = process.env.STATE_SECRET ?? createHash("sha256").update(`harjana-state:${apiKey}`).digest("hex");
   const resume = body && typeof body === "object" && "state" in body ? (body as { state: unknown; answer: unknown }) : null;
   let start: (emit: (e: AgentEvent) => void) => Promise<void>;
-  const gemini = geminiClient({ apiKey, models: process.env.GEMINI_MODELS?.split(",").map((m) => m.trim()).filter(Boolean) });
+  const gemini = geminiClient({ apiKey, deadline: Date.now() + 95_000, models: process.env.GEMINI_MODELS?.split(",").map((m) => m.trim()).filter(Boolean) });
   // If the browser goes away, stop spending model calls on a run nobody will read.
   const model: ModelClient = {
     generate(contents) {

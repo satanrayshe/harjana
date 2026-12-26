@@ -33,7 +33,7 @@ export function checkRun(body: unknown, today: string): Accepted | Refusal {
     texts.push(text.trim());
   }
   if (texts.join("").length > LIMITS.totalChars) return refuse("That is too much text for one run.");
-  if (typeof asOf !== "string" || !isRealDate(asOf) || Math.abs(daysBetween(today, asOf)) > 1) return refuse("The run date must be today's date.");
+  if (typeof asOf !== "string" || !isRealDate(asOf) || !["0", "1"].includes(String(daysBetween(asOf, today)))) return refuse("The run date must be today's date.");
   const leak = leakRefusal(texts);
   if (leak) return leak;
   return { ok: true, messages: texts.map((text, i) => ({ id: `m${i + 1}`, text })), asOf };
@@ -59,17 +59,25 @@ export interface RateOptions {
   perKey: number;
   windowMs: number;
   globalPerDay: number;
+  /** Runs one caller may start in a day; keep it well below globalPerDay. */
+  perKeyPerDay?: number;
 }
 
 /** In memory only: counts per caller, no message content, gone when the instance recycles. */
 export class RateLimiter {
   private hits = new Map<string, number[]>();
   private day = { start: 0, count: 0 };
+  private dayByKey = new Map<string, number>();
   constructor(private o: RateOptions, private now: () => number = Date.now) {}
 
   take(key: string): { ok: true } | { ok: false; reason: "caller" | "global"; retryAfterS: number } {
     const t = this.now();
-    if (t - this.day.start >= 86_400_000) this.day = { start: t, count: 0 };
+    if (t - this.day.start >= 86_400_000) {
+      this.day = { start: t, count: 0 };
+      this.dayByKey.clear();
+    }
+    const dayEndsInS = Math.ceil((this.day.start + 86_400_000 - t) / 1000);
+    if ((this.dayByKey.get(key) ?? 0) >= (this.o.perKeyPerDay ?? Infinity)) return { ok: false, reason: "caller", retryAfterS: dayEndsInS };
     if (this.day.count >= this.o.globalPerDay) return { ok: false, reason: "global", retryAfterS: Math.ceil((this.day.start + 86_400_000 - t) / 1000) };
     const recent = (this.hits.get(key) ?? []).filter((h) => t - h < this.o.windowMs);
     if (recent.length >= this.o.perKey) {
@@ -79,6 +87,7 @@ export class RateLimiter {
     recent.push(t);
     this.hits.set(key, recent);
     this.day.count += 1;
+    this.dayByKey.set(key, (this.dayByKey.get(key) ?? 0) + 1);
     if (this.hits.size > 5000) for (const [k, v] of this.hits) if (v.every((h) => t - h >= this.o.windowMs)) this.hits.delete(k);
     return { ok: true };
   }

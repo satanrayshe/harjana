@@ -29,7 +29,7 @@ describe("checkRun (what the server accepts)", () => {
   });
   test("an as-of date more than a day from the server's date is refused", () => {
     expect(checkRun({ ...ok, asOf: "2027-06-01" }, today).ok).toBe(false);
-    expect(checkRun({ ...ok, asOf: "2026-12-27" }, today).ok).toBe(true);
+    expect(checkRun({ ...ok, asOf: "2026-12-25" }, today).ok).toBe(true);
   });
   test("garbage bodies are refused, not thrown", () => {
     for (const body of [null, "x", 4, { messages: "no" }, { messages: [4], asOf: today }]) expect(checkRun(body, today).ok).toBe(false);
