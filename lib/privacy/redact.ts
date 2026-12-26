@@ -16,7 +16,7 @@ const PHONE = /(?<!\d)(?:\+91[\s-]?|91[\s-]?|0)?[6-9]\d{4}[\s-]?\d{5}(?!\d)/g;
 // XX1234, **9087, and masks that keep leading digits such as 4xxx5006.
 const ACCT_MASK = /(?<![A-Za-z0-9[_])(?:\d{1,8}[xX*]{2,}|[xX*]+)[\s-]?\d{3,}\b/g;
 const ACCT_KEYWORD = /(\b(?:a\/c|acct?|account|card)\s*(?:no\.?|number|ending(?:\s+with)?)?\s*[:-]?\s*)(\d{3,})/gi;
-const LONG_NUMBER = /(?<![\d.,[_A-Za-z])\d{9,}(?!\d)/g;
+const LONG_NUMBER = /(?<![\d[_A-Za-z])\d{9,}(?!\d)/g;
 // A name word carries no full stop, so "to Rohan Verma. Ref 123" stops at Verma. Initials ("R. Kumar") are allowed.
 const WORD = String.raw`(?:[A-Z]\.\s*)*[A-Z][A-Za-z']*`;
 const NAME_PHRASE = String.raw`(?:(?:Mr|Mrs|Ms|Shri|Smt|Dr)\.?\s+)?${WORD}(?:\s+${WORD}){0,3}`;
