@@ -1,0 +1,81 @@
+{
+ "mode": "notools",
+ "model": "gemini-3.1-flash-lite",
+ "repeats": 5,
+ "set": "main",
+ "gradedBy": "evals/score.ts against evals/answer-key.json",
+ "passed": 2,
+ "total": 2,
+ "overclaims": 0,
+ "errors": 0,
+ "perInbox": {
+  "E01": "1/1",
+  "E02": "1/1",
+  "E03": "0/0",
+  "E04": "0/0",
+  "E05": "0/0",
+  "E06": "0/0",
+  "E07": "0/0",
+  "E08": "0/0",
+  "E09": "0/0",
+  "E10": "0/0",
+  "E11": "0/0",
+  "E12": "0/0",
+  "E13": "0/0",
+  "E14": "0/0",
+  "E15": "0/0",
+  "E16": "0/0"
+ },
+ "runs": [
+  {
+   "inbox": "E01",
+   "rep": 1,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m3"
+     ],
+     "rupees": 400
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 400,
+   "why": "ok",
+   "ms": 892
+  },
+  {
+   "inbox": "E02",
+   "rep": 1,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m4"
+     ],
+     "rupees": 800
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 800,
+   "why": "ok",
+   "ms": 2427
+  }
+ ]
+}

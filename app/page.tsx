@@ -79,9 +79,11 @@ export default function Home() {
   const samples = useMemo(() => (today ? buildSamples(today) : []), [today]);
   const show = (s: string) => (ctx ? restore(s, ctx.map) : s);
 
+  // Keep the part that just changed in view: the log while the agent works, the result when it lands.
   useEffect(() => {
+    if (view.phase === "running" || view.phase === "question") logRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     if (view.phase === "done") resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [view.phase]);
+  }, [view.phase, view.steps.length]);
   useEffect(() => () => void (replay.current && clearInterval(replay.current)), []);
 
   const stopReplay = () => {
@@ -101,7 +103,6 @@ export default function Home() {
     setCtx({ messages: r.messages, map: r.map, asOf: today });
     setAnswer("");
     start(r.messages, today);
-    requestAnimationFrame(() => logRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
   }
 
   function runSample(id: string) {
@@ -211,7 +212,7 @@ export default function Home() {
                 <textarea
                   aria-labelledby="intake-h"
                   aria-describedby="intake-help"
-                  className="mt-2 block h-44 w-full resize-y border border-rule bg-sheet p-3 font-mono text-[13px] leading-relaxed placeholder:text-muted/80 sm:h-52"
+                  className={`mt-2 block w-full resize-y border border-rule bg-sheet p-3 font-mono text-[13px] leading-relaxed placeholder:text-muted/80 ${started ? "h-28" : "h-44 sm:h-52"}`}
                   placeholder={"Paste bank SMS here, one per line or with a blank line between them.\n\nEnglish, Hindi or Hinglish. Debit alerts, failure notices and reversal credits."}
                   value={text}
                   onChange={(e) => setText(e.target.value)}
