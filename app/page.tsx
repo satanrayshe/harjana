@@ -167,7 +167,7 @@ export default function Home() {
     setLocalError(null);
   }
 
-  const groups = view.result ? owedByBank(view.result.cases) : [];
+  const groups = view.result ? owedByBank(view.result.cases, ctx?.messages) : [];
   const error = localError ?? view.error;
   const started = view.phase !== "idle";
 
@@ -341,7 +341,7 @@ export default function Home() {
 
         <footer className="mt-10 flex flex-wrap justify-between gap-x-8 gap-y-2 border-t border-rule pt-4 text-xs leading-relaxed text-muted">
           <p className="max-w-[46rem]">
-            Harjana prepares a claim; it cannot contact a bank or file anything for you. It is not legal advice. The agent runs on Google Gemini (gemini-3.1-flash-lite; gemini-3.5-flash-lite or gemini-3-flash-preview when its free quota is used up); every date and rupee figure is computed and checked by code, not by the model.
+            Harjana prepares a claim; it cannot contact a bank or file anything for you. It is not legal advice. The agent runs on Google Gemini (gemini-3.1-flash-lite; gemini-3.5-flash-lite or gemini-3-flash-preview when its free quota is used up); every date and rupee figure in the claim and the letters is computed and checked by code, not by the model.
           </p>
           <p>
             <a className="underline underline-offset-4" href="https://github.com/satanrayshe/harjana">

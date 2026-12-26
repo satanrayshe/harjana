@@ -4,6 +4,7 @@ import type { CaseRecord, Msg } from "@/lib/agent/types";
 import type { RunResult } from "@/lib/client/run";
 import { inr, prettyDate } from "@/lib/format";
 import { owedByBank } from "@/lib/letters";
+import { daysBetween, type ClaimResult } from "@/lib/rules/compute";
 import { citationFor, RULES } from "@/lib/rules/table";
 
 
@@ -47,6 +48,33 @@ function Fact({ k, v }: { k: string; v: string }) {
   );
 }
 
+/** The same dates as the facts above, drawn to scale: the allowed days, then the late ones. */
+function Timeline({ r }: { r: ClaimResult }) {
+  const end = r.reversalDate ?? r.asOf;
+  const last = end > r.deadline ? end : r.deadline;
+  const span = Math.max(1, daysBetween(r.txnDate, last));
+  const due = (daysBetween(r.txnDate, r.deadline) / span) * 100;
+  const late = end > r.deadline;
+  return (
+    <div className="mt-4" aria-hidden>
+      <div className="relative h-1.5 bg-rule">
+        <span className="absolute inset-y-0 left-0 bg-ink/45" style={{ width: `${due}%` }} />
+        {late && <span className="absolute inset-y-0 right-0 bg-accent" style={{ left: `${due}%` }} />}
+        <span className="absolute -inset-y-1 w-px bg-ink" style={{ left: `${due}%` }} />
+      </div>
+      <div className="relative mt-1.5 h-4 font-mono text-[10px] tracking-wider text-muted uppercase">
+        <span className="absolute left-0">Debited</span>
+        {late && due > 22 && due < 70 && (
+          <span className="absolute -translate-x-1/2" style={{ left: `${due}%` }}>
+            Due back
+          </span>
+        )}
+        <span className={`absolute right-0 ${late ? "text-accent-ink" : ""}`}>{late ? (r.reversalDate ? `Returned ${r.daysLate} late` : `${r.daysLate} late, still out`) : "Due back"}</span>
+      </div>
+    </div>
+  );
+}
+
 function CaseCard({ c, texts, show }: { c: CaseRecord; texts: Map<string, string>; show: (s: string) => string }) {
   const st = STATUS[c.verdict];
   const r = c.result;
@@ -69,6 +97,7 @@ function CaseCard({ c, texts, show }: { c: CaseRecord; texts: Map<string, string
           <Fact k="Days late" v={r.daysLate === 0 ? "0" : `${r.daysLate} × ₹100`} />
         </dl>
       )}
+      {r && <Timeline r={r} />}
       <p className="mt-3 text-sm leading-relaxed">{show(c.reason)}</p>
       {c.missing && <p className="mt-1.5 text-sm leading-relaxed">To settle it, find: {show(c.missing)}</p>}
       {!r && KIND_NOTE[c.kind] && <p className="mt-1.5 text-sm leading-relaxed text-muted">{KIND_NOTE[c.kind]}</p>}
@@ -95,7 +124,7 @@ function CaseCard({ c, texts, show }: { c: CaseRecord; texts: Map<string, string
 }
 
 export function ClaimFile({ result, messages, asOf, show }: { result: RunResult; messages: Msg[]; asOf: string; show: (s: string) => string }) {
-  const groups = owedByBank(result.cases);
+  const groups = owedByBank(result.cases, messages);
   const total = groups.reduce((s, g) => s + g.total, 0);
   const shown = useCountUp(total);
   const texts = new Map(messages.map((m) => [m.id, m.text]));

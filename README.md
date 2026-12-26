@@ -80,14 +80,14 @@ When the agent asks a question the run pauses. Its state travels to the browser 
 |---|---|
 | Idea, development, feasibility | The problem above; `lib/agent/`, `lib/rules/`; [evals/RESULTS.md](evals/RESULTS.md) |
 | UI/UX | https://harjana.vercel.app on a phone and a desktop; `app/page.tsx`, `components/`, `app/globals.css` |
-| Deployment and implementation | Live link; `.github/workflows/ci.yml` (lint, typecheck, 181 tests, build on Linux); `app/api/agent/route.ts`, `lib/server/guard.ts` |
+| Deployment and implementation | Live link; `.github/workflows/ci.yml` (lint, typecheck, 187 tests, build on Linux); `app/api/agent/route.ts`, `lib/server/guard.ts` |
 | Explanation and presentation | This README, the demo video, [evals/README.md](evals/README.md) |
 
 ## Does it work? The evals
 
 `evals/inboxes.json` holds 16 inboxes, each built around one way of getting the money wrong: a refund that looks like a reversal, two debits of the same amount, a duplicate alert, a date written month-first, Hindi, a statement CSV, a prompt injection, a missing date. The answer key was committed before the first scored run (`git log --follow --format='%h %ad %s' -- evals/answer-key.json`).
 
-A run passes only if the set of claims, the cited messages, every rupee amount and the ask/don't-ask behaviour all match the key. Each system ran every inbox five times.
+A run passes only if the set of claims, the cited messages, every rupee amount and the ask/don't-ask behaviour all match the key. The plan was five repeats of every inbox for each system; the tables say how many runs each one actually got.
 
 <!-- RESULTS:START -->
 **Current agent, main set (16 inboxes x 5 repeats):**
@@ -137,7 +137,7 @@ What the numbers do and do not show:
 ```bash
 git clone https://github.com/satanrayshe/harjana && cd harjana
 npm ci
-npm test                      # 181 tests, no key needed
+npm test                      # 187 tests, no key needed
 GEMINI_API_KEY=your_key STATE_SECRET=any_long_random_string npm run dev
 ```
 

@@ -24,12 +24,18 @@ export interface BankGroup {
 
 export const UNKNOWN_BANK = "[your bank's name]";
 
+/** Bank alerts usually open with the sender: "SBI: ...", "HDFC Bank: ...". */
+function senderBank(text: string): string | null {
+  return /^\s*((?:[A-Z]{2,10}|[A-Z][A-Za-z]+(?: [A-Z][A-Za-z]+)?)(?: Bank)?)\s*:/.exec(text)?.[1] ?? null;
+}
+
 /** Cases with money owed, grouped by the bank that owes it, largest first. */
-export function owedByBank(cases: CaseRecord[]): BankGroup[] {
+export function owedByBank(cases: CaseRecord[], messages: Msg[] = []): BankGroup[] {
+  const byId = new Map(messages.map((m) => [m.id, m.text]));
   const groups = new Map<string, BankGroup>();
   for (const c of cases) {
     if (c.verdict !== "owed" || !c.result) continue;
-    const bank = c.bank ?? UNKNOWN_BANK;
+    const bank = c.bank ?? c.debitIds.map((id) => senderBank(byId.get(id) ?? "")).find(Boolean) ?? UNKNOWN_BANK;
     const g = groups.get(bank.toLowerCase()) ?? { bank, cases: [], total: 0, outstanding: 0, running: false };
     g.cases.push(c);
     g.total += c.rupees;

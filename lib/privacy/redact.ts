@@ -35,7 +35,7 @@ const NAME_BEFORE = new RegExp(String.raw`()(${WORD}(?:[ \t]+${WORD}){0,3})(?=[ 
 const NOT_A_NAME = new Set(
   `your you a ac account acct bank vpa upi card rs inr ref on the neft imps rtgs atm avl bal balance customer sir madam
   cardholder user member merchant beneficiary not call sms if info self wallet credit debit loan emi refund reversal
-  payment transfer mobile linked an at for of`.split(/\s+/),
+  payment transfer mobile linked an at for of ai assistant agent model system bot notice any all`.split(/\s+/),
 );
 
 // Business words and well-known brands. These are kept in clear because the
@@ -124,9 +124,11 @@ export function redact(input: string, known: TokenMap = {}): { text: string; map
 }
 
 const TOKEN = /\[(?:EMAIL|VPA|ACCT|PHONE|REF|NAME)_\d+\]/g;
+const BARE_TOKEN = /\b(?:EMAIL|VPA|ACCT|PHONE|REF|NAME)_\d+\b/g;
 
 export function restore(text: string, map: TokenMap): string {
-  return text.replace(TOKEN, (t) => map[t] ?? t);
+  // The model sometimes drops the brackets when it quotes a placeholder.
+  return text.replace(TOKEN, (t) => map[t] ?? t).replace(BARE_TOKEN, (t) => map[`[${t}]`] ?? t);
 }
 
 /** The text with every placeholder blanked, for code that reads numbers or words out of a message. */
