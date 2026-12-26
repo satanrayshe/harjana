@@ -1,0 +1,123 @@
+// Runs in the browser before anything is sent. Each sensitive value is swapped
+// for a stable token ([ACCT_1], [VPA_2], ...) so the agent can still see that
+// two messages mention the same account or the same reference number. The map
+// from token to real value never leaves the page; letters get the real values
+// put back locally with restore().
+
+export type TokenMap = Record<string, string>;
+type Kind = "EMAIL" | "VPA" | "ACCT" | "PHONE" | "REF" | "NAME";
+
+const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z0-9.-]*[A-Za-z]/g;
+const VPA = /[A-Za-z0-9._-]{2,}@[A-Za-z][A-Za-z0-9]+/g;
+const CARD_GROUPS = /\b\d{4}[ -]\d{4}[ -]\d{4}[ -]\d{4}\b/g;
+const REF =
+  /(\b(?:ref(?:erence)?|rrn|utr|txn|transaction)\b\.?\s*(?:no|id|number|num)?\.?\s*[:#-]?\s*)((?=[A-Za-z0-9]*\d)[A-Za-z0-9]{8,})/gi;
+const PHONE = /(?<!\d)(?:\+91[\s-]?|91[\s-]?|0)?[6-9]\d{4}[\s-]?\d{5}(?!\d)/g;
+const ACCT_MASK = /(?<![A-Za-z0-9[_])[xX*]+[\s-]?\d{3,}\b/g;
+const ACCT_KEYWORD = /(\b(?:a\/c|acct?|account|card)\s*(?:no\.?|number|ending(?:\s+with)?)?\s*[:-]?\s*)(\d{3,})/gi;
+const LONG_NUMBER = /(?<![\d.,[_A-Za-z])\d{9,}(?!\d)/g;
+const DEAR = /(\bDear\s+)((?:[A-Z][A-Za-z.']+\s?){1,4})/g;
+const PARTY =
+  /(\b(?:to|To|TO|from|From|FROM|by|By|BY|payee|Payee|PAYEE|beneficiary|Beneficiary|BENEFICIARY|towards|Towards|TOWARDS)\s+)((?:(?:Mr|Mrs|Ms|Shri|Smt|Dr)\.?\s+)?[A-Z][A-Za-z.']*(?:\s+[A-Z][A-Za-z.']*){0,3})/g;
+
+// Words that mean the phrase after "to/from" is not a person's name.
+const NOT_A_NAME = new Set(
+  `your you a ac account acct bank vpa upi card rs inr ref on the neft imps rtgs atm avl bal balance customer sir madam
+  cardholder user member merchant beneficiary not call sms if info self wallet credit debit loan emi refund reversal
+  payment transfer mobile linked an at for of`.split(/\s+/),
+);
+
+// Business words and well-known brands. These are kept in clear because the
+// agent needs them to tell a merchant payment (T+5) from a transfer to a
+// person (T+1), and a company name is not personal data.
+const BUSINESS = new Set(
+  `store stores mart medical medicals pharmacy chemist chemists traders trading enterprises enterprise pvt ltd limited
+  services service foods food cafe restaurant hotel kirana electricals electronics fuel fuels petroleum petrol travels
+  tech technologies solutions india online pay payments recharge bazaar supermarket sweets bakery dairy agency agencies
+  textiles garments jewellers hospital clinic school college university insurance finance motors mobiles telecom
+  broadband power electricity gas water corporation municipal railways railway airlines metro company co llp inc sons
+  brothers bros shop shoppe general provision provisions fashion fashions retail wholesale industries labs studio
+  swiggy zomato amazon flipkart irctc uber ola paytm phonepe gpay myntra bigbasket blinkit zepto netflix jio airtel
+  vi bsnl dmart makemytrip bookmyshow lic nykaa meesho ajio razorpay billdesk cred dunzo rapido spotify google apple
+  hotstar tata reliance bescom hdfc icici sbi axis kotak pnb bob canara idfc indusind federal idbi rbl`.split(/\s+/),
+);
+
+function classifyParty(phrase: string): "skip" | "name" {
+  const words = phrase
+    .toLowerCase()
+    .split(/\s+/)
+    .map((w) => w.replace(/[.']/g, ""))
+    .filter(Boolean);
+  if (words.length === 0) return "skip";
+  if (words.some((w) => NOT_A_NAME.has(w) || BUSINESS.has(w))) return "skip";
+  return "name";
+}
+
+export function redact(input: string): { text: string; map: TokenMap; counts: Record<Kind, number> } {
+  const map: TokenMap = {};
+  const byValue = new Map<string, string>();
+  const counts: Record<Kind, number> = { EMAIL: 0, VPA: 0, ACCT: 0, PHONE: 0, REF: 0, NAME: 0 };
+
+  const token = (kind: Kind, value: string): string => {
+    const key = `${kind}:${value}`;
+    const seen = byValue.get(key);
+    if (seen) return seen;
+    counts[kind] += 1;
+    const t = `[${kind}_${counts[kind]}]`;
+    byValue.set(key, t);
+    map[t] = value;
+    return t;
+  };
+
+  let text = input;
+  text = text.replace(EMAIL, (m) => token("EMAIL", m));
+  text = text.replace(VPA, (m) => token("VPA", m));
+  text = text.replace(CARD_GROUPS, (m) => token("ACCT", m));
+  text = text.replace(REF, (_m, pre: string, value: string) => pre + token("REF", value));
+  text = text.replace(PHONE, (m) => token("PHONE", m));
+  text = text.replace(ACCT_MASK, (m) => token("ACCT", m));
+  text = text.replace(ACCT_KEYWORD, (_m, pre: string, value: string) => pre + token("ACCT", value));
+  text = text.replace(LONG_NUMBER, (m) => token("REF", m));
+
+  const nameOrKeep = (pre: string, phrase: string): string => {
+    const trailing = /[\s.,']+$/.exec(phrase)?.[0] ?? "";
+    const core = trailing ? phrase.slice(0, -trailing.length) : phrase;
+    if (classifyParty(core) === "skip") return pre + phrase;
+    return pre + token("NAME", core) + trailing;
+  };
+  text = text.replace(DEAR, (_m, pre: string, phrase: string) => nameOrKeep(pre, phrase));
+  text = text.replace(PARTY, (_m, pre: string, phrase: string) => nameOrKeep(pre, phrase));
+
+  return { text, map, counts };
+}
+
+export function restore(text: string, map: TokenMap): string {
+  return text.replace(/\[(?:EMAIL|VPA|ACCT|PHONE|REF|NAME)_\d+\]/g, (t) => map[t] ?? t);
+}
+
+export interface Leak {
+  kind: "email" | "vpa" | "phone" | "account_mask" | "long_number";
+  count: number;
+}
+
+/**
+ * Used by the server to refuse text that was not redacted. It reports kinds
+ * and counts only, never the values. Names cannot be detected this way.
+ */
+export function findLeaks(text: string): Leak[] {
+  const checks: [Leak["kind"], RegExp][] = [
+    ["email", EMAIL],
+    ["vpa", VPA],
+    ["phone", PHONE],
+    ["account_mask", ACCT_MASK],
+    ["long_number", /\d{9,}/g],
+  ];
+  const leaks: Leak[] = [];
+  let rest = text;
+  for (const [kind, re] of checks) {
+    const count = rest.match(re)?.length ?? 0;
+    if (count > 0) leaks.push({ kind, count });
+    rest = rest.replace(re, " ");
+  }
+  return leaks;
+}
