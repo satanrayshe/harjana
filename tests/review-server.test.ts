@@ -34,6 +34,17 @@ describe("model client", () => {
     const turn = await geminiClient({ apiKey: "k", models: ["m"] }).generate([]);
     expect(turn.parts.some((p) => p.functionCall)).toBe(false);
   });
+  test("a first model that is slow to answer is skipped for the next one", async () => {
+    const fetchMock = vi.fn(async (url: string, init: { signal: AbortSignal }) => {
+      if (String(url).includes("slow-model")) return new Promise<Response>((_, reject) => init.signal.addEventListener("abort", () => reject(new Error("aborted"))));
+      return reply({ candidates: [{ content: { parts: [{ text: "hi" }] } }] });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const t = Date.now();
+    const turn = await geminiClient({ apiKey: "k", models: ["slow-model", "quick-model"], firstTimeoutMs: 150 }).generate([]);
+    expect(turn.model).toBe("quick-model");
+    expect(Date.now() - t).toBeLessThan(2000);
+  });
   test("past the deadline it stops instead of retrying", async () => {
     const fetchMock = vi.fn(async () => reply({}, 503));
     vi.stubGlobal("fetch", fetchMock);

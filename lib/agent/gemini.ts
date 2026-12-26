@@ -18,6 +18,8 @@ export interface GeminiOptions {
   apiKey: string;
   models?: string[];
   timeoutMs?: number;
+  /** Timeout while the run is still choosing a model: a slow first choice is dropped for the next one. */
+  firstTimeoutMs?: number;
   /** Set false for the no-tools baseline. */
   tools?: boolean;
   system?: string;
@@ -80,7 +82,8 @@ export function geminiClient(o: GeminiOptions): ModelClient {
         if (outOfTime()) throw new ModelError("busy", "out of time");
         for (const model of pinned ? [pinned] : models) {
           try {
-            const parts = await callOnce(model, contents, o);
+            const more = models.length > 1 && model !== models.at(-1);
+            const parts = await callOnce(model, contents, pinned || !more ? o : { ...o, timeoutMs: o.firstTimeoutMs ?? 8000 });
             pinned = model;
             return { model, parts };
           } catch (e) {
