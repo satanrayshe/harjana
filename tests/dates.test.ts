@@ -55,6 +55,7 @@ describe("record_case checks dates against the messages", () => {
   test("after the user has been asked, their date is accepted for a message that has none", () => {
     const s = newSession(msgs, "2026-12-20");
     runTool(s, "ask_user", { question: "On what date was Rs 450 debited?", about_ids: ["m3"] });
+    s.answered = true;
     const out = runTool(s, "record_case", { kind: "failed_transaction", debit_ids: ["m3"], reversal_ids: [], amount: 450, payment_type: "upi_p2p", txn_date: "2026-12-10", reason: "User says 10 Dec." });
     expect(out.result.error).toBeUndefined();
   });

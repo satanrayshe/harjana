@@ -84,6 +84,7 @@ export function computeClaim(input: ClaimInput): ClaimResult {
   if (input.reversalDate !== null) {
     const rDay = toDayNumber(input.reversalDate, "Reversal date");
     if (rDay < t) throw new Error(`Reversal date ${input.reversalDate} is before the transaction date ${input.txnDate}.`);
+    if (rDay > asOf) throw new Error(`Reversal date ${input.reversalDate} is after the as-of date ${input.asOf}. Money cannot have come back in the future; check the year.`);
     const daysLate = Math.max(0, rDay - deadlineDay);
     return {
       ...base,

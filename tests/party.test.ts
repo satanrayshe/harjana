@@ -53,6 +53,7 @@ describe("UPI person-or-shop evidence", () => {
   test("after the user has answered the question, their word is the evidence", () => {
     const s = fresh();
     runTool(s, "ask_user", { question: "Is this a person or a shop?", about_ids: ["m1"] });
+    s.answered = true;
     const out = runTool(s, "record_case", upi("m1", "m2", 3000, "upi_p2p", "2026-12-20"));
     expect(out.result.error).toBeUndefined();
   });

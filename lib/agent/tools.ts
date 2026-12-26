@@ -6,7 +6,7 @@ import { citationFor, RULE_IDS, RULES, type RuleId } from "@/lib/rules/table";
 import type { CaseKind, CaseRecord, Msg, Session, ToolOutcome } from "./types";
 
 export function newSession(messages: Msg[], asOf: string): Session {
-  return { messages, asOf, cases: [], ignored: [], summary: "", questionAsked: false, refChallenged: [], finishChallenged: [], nextCase: 1 };
+  return { messages, asOf, cases: [], ignored: [], summary: "", questionAsked: false, askedAbout: [], answered: false, refChallenged: [], finishChallenged: [], nextCase: 1 };
 }
 
 const KINDS: CaseKind[] = ["failed_transaction", "merchant_dispute", "fraud", "out_of_scope", "needs_evidence"];
@@ -60,8 +60,18 @@ function computeTool(s: Session, args: Record<string, unknown>): ToolOutcome {
  * different money, the choice has to rest on words in the messages (or on the
  * user's answer), not on a guess about a handle.
  */
+/** The user's answer stands in for written evidence, but only for the messages the question was about. */
+const answeredFor = (s: Session, ids: string[]): boolean => s.answered && ids.some((id) => s.askedAbout.includes(id));
+
+// Words any bank alert contains. Quoting only these says nothing about who was paid.
+const GENERIC = new Set(
+  `upi vpa imps neft ref txn transaction payment paid pay failed fail failure declined unsuccessful amt amount rs inr will be is was has been have
+  reversed reversal refund refunded credited debited credit debit your you account a c ac bank to from the of on in at for and not could
+  completed complete processed initiated within days working money sent received transfer transferred id no number dear customer via by`.split(/\s+/),
+);
+
 function partyProblem(s: Session, c: CaseRecord, evidence: string | null, texts: string[]): string | null {
-  if ((c.paymentType !== "upi_p2p" && c.paymentType !== "upi_merchant") || !c.txnDate || s.questionAsked) return null;
+  if ((c.paymentType !== "upi_p2p" && c.paymentType !== "upi_merchant") || !c.txnDate || answeredFor(s, [...c.debitIds, ...c.reversalIds])) return null;
   let asPerson, asShop;
   try {
     asPerson = computeClaim({ txnDate: c.txnDate, ruleId: "upi_p2p", reversalDate: c.reversalDate, asOf: s.asOf });
@@ -71,10 +81,11 @@ function partyProblem(s: Session, c: CaseRecord, evidence: string | null, texts:
   }
   if (asPerson.rupees === asShop.rupees && asPerson.status === asShop.status) return null;
   const stakes = `It matters here: ${rupees(asPerson.rupees)} if the payee is a person (T+1), ${rupees(asShop.rupees)} if it is a shop or biller (T+5).`;
-  const named = texts.some((t) => /\[NAME_\d+\]/.test(t));
+  // "Dear [NAME_1]" is the customer, not the payee.
+  const named = texts.some((t) => /\[NAME_\d+\]/.test(t.replace(/\bdear\s+\[NAME_\d+\]/gi, " ")));
   if (c.paymentType === "upi_p2p" && named) return null;
   const words = stripTokens(evidence ?? "").trim();
-  const sayNothing = !/[A-Za-z]{3,}/.test(words) || /^(upi|vpa|imps|ref)$/i.test(words);
+  const sayNothing = !(words.toLowerCase().match(/[a-z]{3,}/g) ?? []).some((w) => !GENERIC.has(w));
   if (named && sayNothing) return `The message gives a person's name ([NAME_n]), which points to upi_p2p, not upi_merchant. ${stakes}`;
   if (sayNothing) {
     return `Nothing cited shows whether the payee is a person or a shop; a UPI handle alone does not say. ${stakes} If words in the messages settle it, record again with party_evidence quoting them exactly. If nothing does, ask the user with ask_user (pass what_if).`;
@@ -91,7 +102,7 @@ function recordCase(s: Session, args: Record<string, unknown>): ToolOutcome {
   if (!KINDS.includes(kind)) return fail(`kind must be one of: ${KINDS.join(", ")}.`);
   const debitIds = ids(args.debit_ids);
   const reversalIds = ids(args.reversal_ids);
-  const reason = str(args.reason);
+  const reason = str(args.reason)?.slice(0, 300) ?? null;
   if (debitIds.length === 0) return fail("debit_ids must name at least one message.");
   if (!reason) return fail("reason is required: one sentence on the evidence.");
 
@@ -136,13 +147,13 @@ function recordCase(s: Session, args: Record<string, unknown>): ToolOutcome {
     debitIds,
     reversalIds,
     amount,
-    bank: str(args.bank),
-    counterparty: str(args.counterparty),
+    bank: str(args.bank)?.slice(0, 60) ?? null,
+    counterparty: str(args.counterparty)?.slice(0, 80) ?? null,
     paymentType: isRule(args.payment_type) ? args.payment_type : null,
     txnDate: str(args.txn_date),
     reversalDate: str(args.reversal_date),
     reason,
-    missing: str(args.missing),
+    missing: str(args.missing)?.slice(0, 300) ?? null,
     result: null,
   };
 
@@ -161,8 +172,8 @@ function recordCase(s: Session, args: Record<string, unknown>): ToolOutcome {
     for (const [label, value] of [["txn_date", base.txnDate], ["reversal_date", base.reversalDate]] as const) {
       if (value && !isRealDate(value)) return fail(`${label} "${value}" is not a real calendar date in yyyy-mm-dd form.`);
     }
-    // Dates must be written in the cited messages, unless the user has been asked and has answered.
-    if (!s.questionAsked) {
+    // Dates must be written in the cited messages, unless the user was asked about these messages and has answered.
+    if (!answeredFor(s, [...debitIds, ...reversalIds])) {
       const written = (list: string[]) => list.map((id) => `${id}: ${datesIn(byId.get(id)!.text, s.asOf).join(", ") || "none"}`).join("; ");
       const inDebit = debitIds.flatMap((id) => datesIn(byId.get(id)!.text, s.asOf));
       const inReversal = reversalIds.flatMap((id) => datesIn(byId.get(id)!.text, s.asOf));
@@ -219,6 +230,8 @@ function recordCase(s: Session, args: Record<string, unknown>): ToolOutcome {
 function askUser(s: Session, args: Record<string, unknown>): ToolOutcome {
   const question = str(args.question);
   if (!question) return fail("question is required.");
+  const about = ids(args.about_ids).filter((id) => s.messages.some((m) => m.id === id));
+  if (about.length === 0) return fail("about_ids is required: name the message(s) the question is about, by id.");
   if (s.questionAsked) {
     return fail("Only one question is allowed per run and it has been used. Decide with the evidence you have; record anything still undecidable as needs_evidence.");
   }
@@ -240,12 +253,13 @@ function askUser(s: Session, args: Record<string, unknown>): ToolOutcome {
     }
   }
   s.questionAsked = true;
+  s.askedAbout = about;
   return { result: { asked: true }, pause: true };
 }
 
 function finish(s: Session, args: Record<string, unknown>): ToolOutcome {
   const ignored = Array.isArray(args.ignored)
-    ? (args.ignored as Record<string, unknown>[]).map((i) => ({ id: String(i?.id ?? ""), reason: str(i?.reason) ?? "not a failed payment" }))
+    ? (args.ignored as Record<string, unknown>[]).map((i) => ({ id: String(i?.id ?? ""), reason: (str(i?.reason) ?? "not a failed payment").slice(0, 300) }))
     : [];
   const covered = new Set([...s.cases.flatMap((c) => [...c.debitIds, ...c.reversalIds]), ...ignored.map((i) => i.id)]);
   const left = s.messages.map((m) => m.id).filter((id) => !covered.has(id));
@@ -270,7 +284,7 @@ function finish(s: Session, args: Record<string, unknown>): ToolOutcome {
     );
   }
   s.ignored = ignored.filter((i) => s.messages.some((m) => m.id === i.id));
-  s.summary = str(args.summary) ?? "";
+  s.summary = (str(args.summary) ?? "").slice(0, 600);
   return { result: { finished: true, cases: s.cases.length }, done: true };
 }
 

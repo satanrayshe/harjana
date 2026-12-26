@@ -39,6 +39,9 @@ export interface Session {
   ignored: Ignored[];
   summary: string;
   questionAsked: boolean;
+  /** Messages the one question was about, and whether the user has answered it yet. */
+  askedAbout: string[];
+  answered: boolean;
   refChallenged: string[];
   /** Set-aside messages the finish check has already asked about. */
   finishChallenged: string[];

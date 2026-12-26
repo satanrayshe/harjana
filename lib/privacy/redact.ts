@@ -14,19 +14,22 @@ const REF =
   /(\b(?:ref(?:erence)?|rrn|utr|txn|transaction|id)\b\.?\s*(?:no|id|number|num)?\.?\s*[:#-]?\s*)((?=[A-Za-z0-9]*\d)[A-Za-z0-9]{8,})/gi;
 const PHONE = /(?<!\d)(?:\+91[\s-]?|91[\s-]?|0)?[6-9]\d{4}[\s-]?\d{5}(?!\d)/g;
 // XX1234, **9087, and masks that keep leading digits such as 4xxx5006.
-const ACCT_MASK = /(?<![A-Za-z0-9[_])(?:\d{1,8}[xX*]{2,}|[xX*]+)[\s-]?\d{3,}\b/g;
-const ACCT_KEYWORD = /(\b(?:a\/c|acct?|account|card)\s*(?:no\.?|number|ending(?:\s+with)?)?\s*[:-]?\s*)(\d{3,})/gi;
-const LONG_NUMBER = /(?<![\d[_A-Za-z])\d{9,}(?!\d)/g;
+// A lone x is a mask only after an account word ("A/c X4411"); on its own it is "2 x 1500".
+const ACCT_MASK = /(?<![A-Za-z0-9[_])(?:\d{1,8}[xX*]{2,}|[xX*]{2,}|(?<=\b(?:a\/c|ac|acct|account|card)\s{0,2})[xX*])[\s-]?\d{3,}\b/gi;
+const ACCT_KEYWORD = /(\b(?:a\/c|acct?|account|card)\s*(?:no\.?|number|ending(?:\s+with)?)?\s*[:-]?\s*)([xX*]?\d{3,})/gi;
+// Any run of nine or more digits, wherever it sits. The server refuses exactly this (LONG_DIGITS), so the two cannot disagree.
+const LONG_DIGITS = /\d{9,}/g;
 // A name word carries no full stop, so "to Rohan Verma. Ref 123" stops at Verma. Initials ("R. Kumar") are allowed.
-const WORD = String.raw`(?:[A-Z]\.\s*)*[A-Z][A-Za-z']*`;
-const NAME_PHRASE = String.raw`(?:(?:Mr|Mrs|Ms|Shri|Smt|Dr)\.?\s+)?${WORD}(?:\s+${WORD}){0,3}`;
+// Words of one name sit on one line: spaces and tabs only, so a name never runs into the next message.
+const WORD = String.raw`(?:[A-Z]\.[ \t]*)*[A-Z][A-Za-z']*`;
+const NAME_PHRASE = String.raw`(?:(?:Mr|Mrs|Ms|Shri|Smt|Dr)\.?[ \t]+)?${WORD}(?:[ \t]+${WORD}){0,3}`;
 const DEAR = new RegExp(String.raw`(\bDear\s+)(${NAME_PHRASE})`, "g");
 const PARTY = new RegExp(
   String.raw`(\b(?:to|To|TO|from|From|FROM|by|By|BY|payee|Payee|PAYEE|beneficiary|Beneficiary|BENEFICIARY|towards|Towards|TOWARDS)\s+)(${NAME_PHRASE})`,
   "g",
 );
 // Hinglish puts the payee before "ko", and many alerts put it just before the UPI handle.
-const NAME_BEFORE = new RegExp(String.raw`()(${WORD}(?:\s+${WORD}){0,3})(?=\s+(?:ko\b|\(?\[VPA_\d+\]))`, "g");
+const NAME_BEFORE = new RegExp(String.raw`()(${WORD}(?:[ \t]+${WORD}){0,3})(?=[ \t]+(?:ko\b|\(?\[VPA_\d+\]))`, "g");
 
 // Words that mean the phrase after "to/from" is not a person's name.
 const NOT_A_NAME = new Set(
@@ -50,15 +53,26 @@ const BUSINESS = new Set(
   hotstar tata reliance bescom hdfc icici sbi axis kotak pnb bob canara idfc indusind federal idbi rbl`.split(/\s+/),
 );
 
-function classifyParty(phrase: string): "skip" | "name" {
-  const words = phrase
-    .toLowerCase()
-    .split(/\s+/)
-    .map((w) => w.replace(/[.']/g, ""))
-    .filter(Boolean);
-  if (words.length === 0) return "skip";
-  if (words.some((w) => NOT_A_NAME.has(w) || BUSINESS.has(w))) return "skip";
-  return "name";
+const bare = (w: string) => w.toLowerCase().replace(/[.']/g, "");
+
+/**
+ * The phrase after "to/from" often runs on into bank words ("Meena Iyer A/c",
+ * "Rohan Verma Ref"). Cut it at the first such word, then decide: a business
+ * stays in clear, anything else is a person's name.
+ */
+function splitParty(phrase: string): { name: string; rest: string } | null {
+  const parts = phrase.split(/([ \t]+)/); // words at even positions, gaps at odd
+  let end = parts.length;
+  for (let i = 0; i < parts.length; i += 2) {
+    if (NOT_A_NAME.has(bare(parts[i]))) {
+      end = i;
+      break;
+    }
+  }
+  const kept = parts.slice(0, end).join("").replace(/[ \t]+$/, "");
+  if (!kept) return null;
+  if (kept.split(/[ \t]+/).some((w) => BUSINESS.has(bare(w)))) return null;
+  return { name: kept, rest: phrase.slice(kept.length) };
 }
 
 /** Pass the map from an earlier call to keep its tokens and continue the numbering. */
@@ -93,13 +107,14 @@ export function redact(input: string, known: TokenMap = {}): { text: string; map
   text = text.replace(PHONE, (m) => token("PHONE", m));
   text = text.replace(ACCT_MASK, (m) => token("ACCT", m));
   text = text.replace(ACCT_KEYWORD, (_m, pre: string, value: string) => pre + token("ACCT", value));
-  text = text.replace(LONG_NUMBER, (m) => token("REF", m));
+  text = text.replace(LONG_DIGITS, (m) => token("REF", m));
 
   const nameOrKeep = (pre: string, phrase: string): string => {
     const trailing = /[\s.,']+$/.exec(phrase)?.[0] ?? "";
     const core = trailing ? phrase.slice(0, -trailing.length) : phrase;
-    if (classifyParty(core) === "skip") return pre + phrase;
-    return pre + token("NAME", core) + trailing;
+    const party = splitParty(core);
+    if (!party) return pre + phrase;
+    return pre + token("NAME", party.name) + party.rest + trailing;
   };
   text = text.replace(DEAR, (_m, pre: string, phrase: string) => nameOrKeep(pre, phrase));
   text = text.replace(PARTY, (_m, pre: string, phrase: string) => nameOrKeep(pre, phrase));
@@ -134,7 +149,7 @@ export function findLeaks(text: string): Leak[] {
     ["vpa", VPA],
     ["phone", PHONE],
     ["account_mask", ACCT_MASK],
-    ["long_number", /\d{9,}/g],
+    ["long_number", LONG_DIGITS],
   ];
   const leaks: Leak[] = [];
   let rest = text;
