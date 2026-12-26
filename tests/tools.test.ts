@@ -2,8 +2,8 @@ import { describe, expect, test } from "vitest";
 import { newSession, runTool } from "@/lib/agent/tools";
 
 const msgs = [
-  { id: "m1", text: "Rs.2,499.00 debited from A/c [ACCT_1] on 01-12-26 to [VPA_1] UPI Ref [REF_1]" },
-  { id: "m2", text: "Rs.2,499.00 debited from A/c [ACCT_1] on 01-12-26 to [VPA_1] UPI Ref [REF_1]" },
+  { id: "m1", text: "Rs.2,499.00 debited from A/c [ACCT_1] on 01-12-26 to [VPA_1] SRI BALAJI MEDICAL STORES UPI Ref [REF_1]" },
+  { id: "m2", text: "Rs.2,499.00 debited from A/c [ACCT_1] on 01-12-26 to [VPA_1] SRI BALAJI MEDICAL STORES UPI Ref [REF_1]" },
   { id: "m3", text: "Rs 2499 credited to A/c [ACCT_1] on 09-12-26. Reversal of UPI Ref [REF_1]" },
   { id: "m4", text: "Rs 2,499.00 credited to A/c [ACCT_1] on 03-12-26 refund from AMAZON Ref [REF_2]" },
   { id: "m5", text: "Your OTP is 4821. Do not share." },
@@ -19,6 +19,7 @@ const base = {
   txn_date: "2026-12-01",
   reversal_date: "2026-12-09",
   bank: "HDFC Bank",
+  party_evidence: "SRI BALAJI MEDICAL STORES",
   reason: "Debited, merchant never confirmed, reversed on 9 Dec.",
 };
 
@@ -62,9 +63,9 @@ describe("record_case validator", () => {
   test("recording the same debit again replaces the earlier case", () => {
     const s = fresh();
     runTool(s, "record_case", base);
-    runTool(s, "record_case", { ...base, payment_type: "upi_p2p" });
+    runTool(s, "record_case", { ...base, reversal_ids: [], reversal_date: null });
     expect(s.cases.length).toBe(1);
-    expect(s.cases[0].rupees).toBe(700);
+    expect(s.cases[0].rupees).toBe(1400);
   });
   test("a reversal date without a reversal message is rejected", () => {
     const out = runTool(fresh(), "record_case", { ...base, reversal_ids: [] });

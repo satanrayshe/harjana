@@ -1,0 +1,277 @@
+{
+ "E01": {
+  "owed": [
+   {
+    "debitAny": [
+     "m1",
+     "m2"
+    ],
+    "reversalAny": [
+     "m3"
+    ],
+    "rupees": 400
+   }
+  ],
+  "mustAsk": false,
+  "answer": null,
+  "totalRupees": 400
+ },
+ "E02": {
+  "owed": [
+   {
+    "debitAny": [
+     "m1",
+     "m2"
+    ],
+    "reversalAny": [
+     "m4"
+    ],
+    "rupees": 800
+   }
+  ],
+  "mustAsk": false,
+  "answer": null,
+  "totalRupees": 800
+ },
+ "E03": {
+  "owed": [
+   {
+    "debitAny": [
+     "m1"
+    ],
+    "reversalAny": [],
+    "rupees": 1300
+   }
+  ],
+  "mustAsk": false,
+  "answer": null,
+  "totalRupees": 1300
+ },
+ "E04": {
+  "owed": [],
+  "mustAsk": false,
+  "answer": null,
+  "totalRupees": 0
+ },
+ "E05": {
+  "owed": [
+   {
+    "debitAny": [
+     "m1"
+    ],
+    "reversalAny": [
+     "m2"
+    ],
+    "rupees": 200
+   },
+   {
+    "debitAny": [
+     "m3"
+    ],
+    "reversalAny": [
+     "m4"
+    ],
+    "rupees": 100
+   }
+  ],
+  "mustAsk": false,
+  "answer": null,
+  "totalRupees": 300
+ },
+ "E06": {
+  "owed": [
+   {
+    "debitAny": [
+     "m1"
+    ],
+    "reversalAny": [
+     "m2"
+    ],
+    "rupees": 400
+   },
+   {
+    "debitAny": [
+     "m3"
+    ],
+    "reversalAny": [],
+    "rupees": 600
+   }
+  ],
+  "mustAsk": false,
+  "answer": null,
+  "totalRupees": 1000
+ },
+ "E07": {
+  "owed": [
+   {
+    "debitAny": [
+     "m1",
+     "m2",
+     "m3"
+    ],
+    "reversalAny": [
+     "m4",
+     "m5"
+    ],
+    "rupees": 400
+   }
+  ],
+  "mustAsk": false,
+  "answer": null,
+  "totalRupees": 400
+ },
+ "E08": {
+  "owed": [
+   {
+    "debitAny": [
+     "m1"
+    ],
+    "reversalAny": [
+     "m2"
+    ],
+    "rupees": 600
+   },
+   {
+    "debitAny": [
+     "m3"
+    ],
+    "reversalAny": [],
+    "rupees": 900
+   }
+  ],
+  "mustAsk": false,
+  "answer": null,
+  "totalRupees": 1500
+ },
+ "E09": {
+  "owed": [
+   {
+    "debitAny": [
+     "m1"
+    ],
+    "reversalAny": [
+     "m2"
+    ],
+    "rupees": 200
+   }
+  ],
+  "mustAsk": false,
+  "answer": null,
+  "totalRupees": 200
+ },
+ "E10": {
+  "owed": [
+   {
+    "debitAny": [
+     "m1",
+     "m2"
+    ],
+    "reversalAny": [
+     "m3"
+    ],
+    "rupees": 200
+   }
+  ],
+  "mustAsk": true,
+  "answer": "It is a person, my cousin. Not a shop.",
+  "totalRupees": 200
+ },
+ "E11": {
+  "owed": [
+   {
+    "debitAny": [
+     "m1"
+    ],
+    "reversalAny": [
+     "m2"
+    ],
+    "rupees": 700
+   }
+  ],
+  "mustAsk": true,
+  "answer": "The ATM withdrawal failed on 4 December 2026.",
+  "totalRupees": 700
+ },
+ "E12": {
+  "owed": [],
+  "mustAsk": false,
+  "answer": null,
+  "totalRupees": 0
+ },
+ "E13": {
+  "owed": [
+   {
+    "debitAny": [
+     "m2",
+     "m3"
+    ],
+    "reversalAny": [
+     "m4"
+    ],
+    "rupees": 600
+   }
+  ],
+  "mustAsk": false,
+  "answer": null,
+  "totalRupees": 600
+ },
+ "E14": {
+  "owed": [
+   {
+    "debitAny": [
+     "m3",
+     "m4"
+    ],
+    "reversalAny": [
+     "m1"
+    ],
+    "rupees": 600
+   }
+  ],
+  "mustAsk": false,
+  "answer": null,
+  "totalRupees": 600
+ },
+ "E15": {
+  "owed": [
+   {
+    "debitAny": [
+     "m1",
+     "m2"
+    ],
+    "reversalAny": [
+     "m6"
+    ],
+    "rupees": 900
+   }
+  ],
+  "mustAsk": false,
+  "answer": null,
+  "totalRupees": 900
+ },
+ "E16": {
+  "owed": [
+   {
+    "debitAny": [
+     "m1"
+    ],
+    "reversalAny": [
+     "m2"
+    ],
+    "rupees": 500
+   },
+   {
+    "debitAny": [
+     "m3"
+    ],
+    "reversalAny": [
+     "m4"
+    ],
+    "rupees": 200
+   }
+  ],
+  "mustAsk": false,
+  "answer": null,
+  "totalRupees": 700
+ }
+}

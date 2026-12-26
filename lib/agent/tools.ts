@@ -53,6 +53,41 @@ function computeTool(s: Session, args: Record<string, unknown>): ToolOutcome {
   }
 }
 
+/**
+ * UPI to a person is T+1 and UPI to a shop is T+5. When the two readings give
+ * different money, the choice has to rest on words in the messages (or on the
+ * user's answer), not on a guess about a handle.
+ */
+function partyProblem(s: Session, c: CaseRecord, evidence: string | null, texts: string[]): string | null {
+  if ((c.paymentType !== "upi_p2p" && c.paymentType !== "upi_merchant") || !c.txnDate || s.questionAsked) return null;
+  let asPerson, asShop;
+  try {
+    asPerson = computeClaim({ txnDate: c.txnDate, ruleId: "upi_p2p", reversalDate: c.reversalDate, asOf: s.asOf });
+    asShop = computeClaim({ txnDate: c.txnDate, ruleId: "upi_merchant", reversalDate: c.reversalDate, asOf: s.asOf });
+  } catch {
+    return null; // the date error is reported by the main check
+  }
+  if (asPerson.rupees === asShop.rupees && asPerson.status === asShop.status) return null;
+  const stakes = `It matters here: ${rupee(asPerson.rupees)} if the payee is a person (T+1), ${rupee(asShop.rupees)} if it is a shop or biller (T+5).`;
+  const named = texts.some((t) => /\[NAME_\d+\]/.test(t));
+  if (c.paymentType === "upi_p2p" && named) return null;
+  if (c.paymentType === "upi_merchant" && named && !evidence?.replace(/\[[A-Z]+_\d+\]/g, "").match(/[A-Za-z]{3,}/)) {
+    return `The message gives a person's name ([NAME_n]), which points to upi_p2p, not upi_merchant. ${stakes}`;
+  }
+  if (c.paymentType === "upi_merchant" && named && evidence && /^(upi|vpa|imps|ref)$/i.test(evidence.trim())) {
+    return `The message gives a person's name ([NAME_n]), which points to upi_p2p, not upi_merchant. ${stakes}`;
+  }
+  const words = evidence?.replace(/\[[A-Z]+_\d+\]/g, " ").trim() ?? "";
+  if (!/[A-Za-z]{3,}/.test(words)) {
+    return `Nothing cited shows whether the payee is a person or a shop; a UPI handle alone does not say. ${stakes} If words in the messages settle it, record again with party_evidence quoting them exactly. If nothing does, ask the user with ask_user (pass what_if).`;
+  }
+  const norm = (t: string) => t.toLowerCase().replace(/\s+/g, " ");
+  if (!texts.some((t) => norm(t).includes(norm(words)))) {
+    return `party_evidence "${words.slice(0, 60)}" is not written in the cited messages. Quote the exact words, or ask the user with ask_user.`;
+  }
+  return null;
+}
+
 function recordCase(s: Session, args: Record<string, unknown>): ToolOutcome {
   const kind = args.kind as CaseKind;
   if (!KINDS.includes(kind)) return fail(`kind must be one of: ${KINDS.join(", ")}.`);
@@ -144,6 +179,9 @@ function recordCase(s: Session, args: Record<string, unknown>): ToolOutcome {
         );
       }
     }
+
+    const party = partyProblem(s, base, str(args.party_evidence), [...debitIds, ...reversalIds].map((id) => byId.get(id)!.text));
+    if (party) return fail(party);
 
     const debitRefs = new Set(debitIds.flatMap((id) => refsIn(byId.get(id)!.text)));
     const revRefs = reversalIds.flatMap((id) => refsIn(byId.get(id)!.text));
@@ -275,6 +313,7 @@ export const TOOL_DECLARATIONS = [
         counterparty: { type: S, nullable: true, description: "Who was being paid, as written (a token is fine)" },
         reason: { type: S, description: "One or two plain sentences on what the evidence shows" },
         missing: { type: S, nullable: true, description: "For needs_evidence: exactly what the user must find" },
+        party_evidence: { type: S, nullable: true, description: "For UPI: the exact words in the message that show the payee is a person or a business, e.g. the shop's name. Leave empty if only a handle is given." },
         reference_mismatch_reason: { type: S, nullable: true, description: "Only after a reference-number challenge: why this credit is still the right reversal" },
       },
       required: ["kind", "debit_ids", "reversal_ids", "amount", "reason"],

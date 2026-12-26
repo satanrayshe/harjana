@@ -12,7 +12,7 @@ const msgs = [
 function session() {
   const s = newSession(msgs, "2026-12-20");
   const f = { kind: "failed_transaction", bank: "HDFC Bank", reason: "r" };
-  runTool(s, "record_case", { ...f, debit_ids: ["m1"], reversal_ids: ["m2"], amount: 2499, payment_type: "upi_merchant", txn_date: "2026-12-01", reversal_date: "2026-12-10" });
+  runTool(s, "record_case", { ...f, debit_ids: ["m1"], reversal_ids: ["m2"], amount: 2499, payment_type: "upi_merchant", party_evidence: "SRI BALAJI MEDICAL STORES", txn_date: "2026-12-01", reversal_date: "2026-12-10" });
   runTool(s, "record_case", { ...f, debit_ids: ["m3"], reversal_ids: [], amount: 5000, payment_type: "atm", txn_date: "2026-12-05" });
   runTool(s, "record_case", { ...f, debit_ids: ["m4"], reversal_ids: ["m5"], amount: 300, payment_type: "imps", txn_date: "2026-12-02", reversal_date: "2026-12-03" });
   return s;
