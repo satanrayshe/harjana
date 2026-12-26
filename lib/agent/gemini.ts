@@ -3,7 +3,8 @@ import { TOOL_DECLARATIONS } from "./tools";
 import type { Content, ModelClient, ModelTurn, Part } from "./loop";
 
 const BASE = "https://generativelanguage.googleapis.com/v1beta/models";
-export const DEFAULT_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
+// Fast model first: a run is 4 to 8 short turns, and the checks in tools.ts hold the model to the evidence.
+export const DEFAULT_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash"];
 
 export class ModelError extends Error {
   constructor(public code: "quota" | "busy" | "internal", message: string) {
@@ -19,6 +20,8 @@ export interface GeminiOptions {
   tools?: boolean;
   system?: string;
   temperature?: number;
+  /** Ask for a JSON reply (used by the no-tools baseline). */
+  json?: boolean;
 }
 
 async function callOnce(model: string, contents: Content[], o: GeminiOptions): Promise<Part[]> {
@@ -27,7 +30,7 @@ async function callOnce(model: string, contents: Content[], o: GeminiOptions): P
     systemInstruction: { parts: [{ text: o.system ?? SYSTEM_PROMPT }] },
     contents,
     ...(useTools ? { tools: [{ functionDeclarations: TOOL_DECLARATIONS }], toolConfig: { functionCallingConfig: { mode: "ANY" } } } : {}),
-    generationConfig: { temperature: o.temperature ?? 0.2, maxOutputTokens: 8192 },
+    generationConfig: { temperature: o.temperature ?? 0.2, maxOutputTokens: 8192, ...(o.json ? { responseMimeType: "application/json" } : {}) },
   };
   let res: Response;
   try {
@@ -35,7 +38,7 @@ async function callOnce(model: string, contents: Content[], o: GeminiOptions): P
       method: "POST",
       headers: { "content-type": "application/json", "x-goog-api-key": o.apiKey },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(o.timeoutMs ?? 55_000),
+      signal: AbortSignal.timeout(o.timeoutMs ?? 30_000),
     });
   } catch {
     throw new ModelError("busy", `${model}: no response in time`);
