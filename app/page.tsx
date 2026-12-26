@@ -253,7 +253,7 @@ export default function Home() {
 
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 {text.trim() || csv ? (
-                  <button className={primary} disabled={busy || !today} onClick={() => run()}>
+                  <button className={view.phase === "question" ? quiet : primary} disabled={busy || !today} onClick={() => run()}>
                     {busy ? "Agent is working" : started ? "Run again" : "Find what I am owed"}
                   </button>
                 ) : (
@@ -282,7 +282,7 @@ export default function Home() {
               </p>
 
               {error && (
-                <div role="alert" className="mt-4 border-l-4 border-accent bg-sheet px-3 py-3 text-sm leading-relaxed">
+                <div role="alert" className="mt-4 border border-ink bg-sheet px-3 py-3 text-sm leading-relaxed">
                   <p className="font-medium">
                     {error.code === "quota" ? "The free model quota has run out for now" : error.code === "leak" ? "Stopped before sending" : error.code === "bad_input" ? "Check the input" : "The run did not finish"}
                   </p>

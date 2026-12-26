@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Msg } from "@/lib/agent/types";
 import { bankComplaint, escalationDates, followUpIcs, ombudsmanDraft, prettyDate, UNKNOWN_BANK, type BankGroup } from "@/lib/letters";
 
@@ -26,10 +26,17 @@ export function Letters({ group, messages, asOf, show }: { group: BankGroup; mes
   const text = show(tab === "bank" ? bankComplaint(named, messages, asOf, profile) : ombudsmanDraft(named, asOf, profile));
   const { opens, closes } = escalationDates(asOf);
   const slug = named.bank.replace(/[^A-Za-z0-9]+/g, "-").toLowerCase();
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => void (copyTimer.current && clearTimeout(copyTimer.current)), []);
   const copy = async () => {
-    await navigator.clipboard.writeText(text);
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      return; // clipboard blocked: the text is still selectable in the box
+    }
     setCopied(true);
-    setTimeout(() => setCopied(false), 1600);
+    if (copyTimer.current) clearTimeout(copyTimer.current);
+    copyTimer.current = setTimeout(() => setCopied(false), 1600);
   };
   const tabClass = (on: boolean) => `-mb-px border-b-2 px-1 pb-2 text-sm ${on ? "border-accent font-medium" : "border-transparent text-muted hover:text-ink"}`;
   return (
@@ -53,7 +60,7 @@ export function Letters({ group, messages, asOf, show }: { group: BankGroup; mes
           Ombudsman draft (day 30)
         </button>
       </div>
-      <pre role="tabpanel" tabIndex={0} className="mt-3 max-h-[26rem] overflow-auto border border-rule bg-sheet p-4 font-serif text-[13.5px] leading-relaxed whitespace-pre-wrap shadow-[0px_2px_3px_-1px_rgba(0,0,0,0.1),0px_1px_0px_0px_rgba(25,28,33,0.02),0px_0px_0px_1px_rgba(25,28,33,0.08)]">
+      <pre role="tabpanel" tabIndex={0} className="mt-3 max-h-[26rem] overflow-auto border border-rule bg-sheet p-4 font-serif text-[13.5px] leading-relaxed whitespace-pre-wrap">
         {text}
       </pre>
       <div className="mt-3 flex flex-wrap gap-2">

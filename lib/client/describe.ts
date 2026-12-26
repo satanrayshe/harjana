@@ -35,7 +35,7 @@ export function describeStep(s: Step): StepLine {
       return { action: `Recorded ${r.recorded}`, detail: `${inr(a.amount)} from ${list(a.debit_ids)}${list(a.reversal_ids) ? `, returned in ${list(a.reversal_ids)}` : ""}: ${verdict}` };
     }
     case "ask_user":
-      return r.no_need_to_ask ? { action: "Wanted to ask; the check said no need", detail: String(r.why ?? "") } : { action: "Stopped to ask you", detail: String(a.question ?? "") };
+      return r.no_need_to_ask ? { action: "Wanted to ask; the check said no need", detail: String(r.why ?? "") } : { action: "Stopped to ask you", detail: "One fact is missing from the messages and it changes the amount. The run waits for your answer." };
     case "finish":
       return { action: "Finished", detail: `Every message is in a case or set aside with a reason (${r.cases} ${r.cases === 1 ? "case" : "cases"})` };
     default:
