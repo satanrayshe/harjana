@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { geminiClient } from "@/lib/agent/gemini";
-import { resumeAgent, runAgent } from "@/lib/agent/loop";
+import { geminiClient, ModelError } from "@/lib/agent/gemini";
+import { resumeAgent, runAgent, type ModelClient } from "@/lib/agent/loop";
 import type { AgentEvent } from "@/lib/agent/types";
 import { checkRun, leakRefusal, LIMITS, RateLimiter, signState, verifyState } from "@/lib/server/guard";
 
@@ -31,7 +31,14 @@ export async function POST(req: Request): Promise<Response> {
   const secret = process.env.STATE_SECRET ?? createHash("sha256").update(`harjana-state:${apiKey}`).digest("hex");
   const resume = body && typeof body === "object" && "state" in body ? (body as { state: unknown; answer: unknown }) : null;
   let start: (emit: (e: AgentEvent) => void) => Promise<void>;
-  const model = geminiClient({ apiKey, models: process.env.GEMINI_MODELS?.split(",").map((m) => m.trim()).filter(Boolean) });
+  const gemini = geminiClient({ apiKey, models: process.env.GEMINI_MODELS?.split(",").map((m) => m.trim()).filter(Boolean) });
+  // If the browser goes away, stop spending model calls on a run nobody will read.
+  const model: ModelClient = {
+    generate(contents) {
+      if (req.signal.aborted) throw new ModelError("busy", "client disconnected");
+      return gemini.generate(contents);
+    },
+  };
 
   if (resume) {
     const answer = typeof resume.answer === "string" ? resume.answer.trim() : "";
@@ -47,7 +54,9 @@ export async function POST(req: Request): Promise<Response> {
     start = (emit) => runAgent({ messages: checked.messages, asOf: checked.asOf }, model, emit);
   }
 
-  const caller = createHash("sha256").update(req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown").digest("hex").slice(0, 16);
+  // Vercel sets these itself; a client cannot forge them. Only a short hash is kept, in memory.
+  const ip = req.headers.get("x-vercel-forwarded-for") ?? req.headers.get("x-real-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0] ?? "unknown";
+  const caller = createHash("sha256").update(ip.trim()).digest("hex").slice(0, 16);
   const allowed = limiter.take(caller);
   if (!allowed.ok) {
     const message =
@@ -62,14 +71,22 @@ export async function POST(req: Request): Promise<Response> {
     async start(controller) {
       const emit = (e: AgentEvent) => {
         const out = e.t === "question" ? { ...e, state: signState(e.state, secret) } : e;
-        controller.enqueue(enc.encode(`${JSON.stringify(out)}\n`));
+        try {
+          controller.enqueue(enc.encode(`${JSON.stringify(out)}\n`));
+        } catch {
+          /* the reader has gone; nothing to send to */
+        }
       };
       try {
         await start(emit);
       } catch {
         emit({ t: "error", code: "internal", message: "The run stopped on an unexpected error. Nothing was stored." });
       }
-      controller.close();
+      try {
+        controller.close();
+      } catch {
+        /* already closed by a disconnect */
+      }
     },
   });
   return new Response(stream, { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store, no-transform", "x-accel-buffering": "no" } });

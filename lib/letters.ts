@@ -153,7 +153,7 @@ export function ombudsmanDraft(group: BankGroup, asOf: string, profile: Profile)
 }
 
 const icsDate = (iso: string) => iso.replace(/-/g, "");
-const icsText = (s: string) => s.replace(/\\/g, "\\\\").replace(/[,;]/g, (m) => `\\${m}`).replace(/\n/g, "\\n");
+const icsText = (s: string) => s.replace(/\\/g, "\\\\").replace(/[,;]/g, (m) => `\\${m}`).replace(/\r\n?|\n/g, "\\n");
 
 /** Two all-day reminders: the day escalation opens and the last day to file. */
 export function followUpIcs(complaintDate: string, bank: string, total: number): string {

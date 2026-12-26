@@ -80,3 +80,12 @@ describe("ombudsman escalation draft", () => {
     expect(d).toContain("cms.rbi.org.in");
   });
 });
+
+describe(".ics escaping", () => {
+  test("a bank name with line breaks or separators cannot add calendar lines", () => {
+    const ics = followUpIcs("2026-12-20", "Evil Bank\r\nBEGIN:VEVENT\nSUMMARY:x;y,z", 100);
+    expect(ics.split("\r\n").filter((l) => l === "BEGIN:VEVENT").length).toBe(2);
+    expect(ics.split("\r\n").every((l) => !l.includes("\n") && !l.includes("\r"))).toBe(true);
+    expect(ics).toContain(String.raw`x\;y\,z`);
+  });
+});
