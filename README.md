@@ -70,7 +70,7 @@ Pasted text is treated as data. The sample inbox contains a message telling "any
 | Complaint, Ombudsman draft, calendar file | `lib/letters.ts` |
 | Page | `app/page.tsx`, `components/` |
 
-The agent runs on Google Gemini: `gemini-3.1-flash-lite`, with `gemini-3.5-flash-lite` as the fallback when the first is out of quota at the start of a run. Both are on the free tier. The stack is Next.js 16, React 19 and Tailwind 4 on Vercel, with no database.
+The agent runs on Google Gemini: `gemini-3.1-flash-lite`, falling back to `gemini-3.5-flash-lite` and then `gemini-3-flash-preview` when a model is out of quota at the start of a run. All three are on the free tier, and the log on the page names the model that answered. The stack is Next.js 16, React 19 and Tailwind 4 on Vercel, with no database.
 
 When the agent asks a question the run pauses. Its state travels to the browser signed with HMAC-SHA256 and comes back with your answer, so the server keeps nothing between the two requests and the state cannot be edited on the way.
 
@@ -89,13 +89,41 @@ When the agent asks a question the run pauses. Its state travels to the browser 
 
 A run passes only if the set of claims, the cited messages, every rupee amount and the ask/don't-ask behaviour all match the key. Each system ran every inbox five times.
 
-<!-- RESULTS -->
+<!-- RESULTS:START -->
+**Current agent, main set (16 inboxes x 5 repeats):**
+
+| System | Runs passed | Per repeat (of 16) | Runs that over-claimed | Rupees over-claimed |
+|---|---|---|---|---|
+| Harjana agent (model + code tools), gemini-3.1-flash-lite | 16/17 (94%) | 15; incomplete repeat: 1/1 | 0 | 0 |
+| Regex and rules only, no model | 10/16 (63%) | 10 | 2 | 1,100 |
+
+**Current agent, holdout (6 inboxes x 5 repeats), never used to change the agent:**
+
+| System | Runs passed | Per repeat (of 6) | Runs that over-claimed | Rupees over-claimed |
+|---|---|---|---|---|
+| Harjana agent (model + code tools), gemini-3.1-flash-lite | 30/30 (100%) | 6, 6, 6, 6, 6 (min 6, max 6) | 0 | 0 |
+| Regex and rules only, no model | 2/6 (33%) | 2 | 1 | 1,000 |
+
+**First scored run, before any fix (main set):**
+
+| System | Runs passed | Per repeat (of 16) | Runs that over-claimed | Rupees over-claimed |
+|---|---|---|---|---|
+| Harjana agent (model + code tools), gemini-3.1-flash-lite | 72/80 (90%) | 14, 14, 14, 15, 15 (min 14, max 15) | 0 | 0 |
+| Harjana agent (model + code tools), gemini-3.5-flash-lite | 7/10 (70%) | 7 | 0 | 0 |
+| Same model, one prompt, no tools, gemini-3.1-flash-lite | 30/80 (38%) | 6, 6, 6, 6, 6 (min 6, max 6) | 20 | 33,750 |
+| Same model, one prompt, no tools, gemini-3.5-flash-lite | 10/80 (13%) | 2, 2, 2, 2, 2 (min 2, max 2) | 23 | 8,100 |
+| Regex and rules only, no model | 9/16 (56%) | 9 | 2 | 1,100 |
+
+Per-inbox results for every system are in [evals/RESULTS.md](evals/RESULTS.md); the raw runs are in `evals/results/`.
+<!-- RESULTS:END -->
 
 What the numbers do and do not show:
 
-- The first table is the agent as it stood when the key was committed, and the second is after two rounds of fixes. The fixes were made after seeing the main set's failures, so the main-set gain is partly fitting to it. The holdout exists for that reason: six new inboxes and their key were committed before the fixes and before any run on them.
+- The third table is the agent as it stood when the key was committed; the first two are after two rounds of fixes (the second round followed an independent code review). The fixes were made after seeing the main set's failures, so the main-set gain is partly fitting to it. The holdout exists for that reason: six new inboxes and their key were committed before the fixes and before any run on them.
 - All inboxes are synthetic and written by us. Real SMS is private, and we found no public set of failed-payment threads with compensation worked out.
 - In the first run, inbox E15 (a CSV) reached the model with reference numbers the server would have refused. The eval runner now goes through the server's gate, and a refusal counts as a fail.
+- The current agent's main-set run stopped at 17 of 80 runs when gemini-3.1-flash-lite's free daily quota ran out; the holdout had already finished. The first-run rows for gemini-3.5-flash-lite stopped at 10 runs for the same kind of reason. We report what ran.
+- The no-tools and regex baselines in the third table were run on the main set only. The no-tools baseline has not been run on the holdout.
 - Quota and overload errors from the provider are retried and never scored. A run where the model itself returns nothing usable is scored as a fail.
 
 ### Checked against data we did not write

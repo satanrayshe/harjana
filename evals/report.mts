@@ -12,7 +12,7 @@ const titles = Object.fromEntries([...load<{ id: string; title: string }[]>("inb
 interface Row extends RunRecord { inbox: string; rep: number }
 interface File { mode: string; model: string | null; set?: "main" | "holdout"; runs: Row[] }
 
-export interface Summary { label: string; set: "main" | "holdout"; version: string; runs: number; passed: number; perRep: number[]; perRepSize: number; overclaims: number; rupeesOver: number; perInbox: Record<string, string> }
+export interface Summary { label: string; set: "main" | "holdout"; version: string; runs: number; passed: number; perRep: number[]; perRepRuns: number[]; perRepSize: number; overclaims: number; rupeesOver: number; perInbox: Record<string, string> }
 
 export function summarise(dir: string, version: string): Summary[] {
   if (!existsSync(here(dir))) return [];
@@ -29,6 +29,7 @@ export function summarise(dir: string, version: string): Summary[] {
       runs: graded.length,
       passed: graded.filter((r) => r.g.pass).length,
       perRep: reps.map((rep) => graded.filter((r) => r.rep === rep && r.g.pass).length),
+      perRepRuns: reps.map((rep) => graded.filter((r) => r.rep === rep).length),
       perRepSize: inboxes.length,
       overclaims: graded.filter((r) => r.g.overclaim).length,
       rupeesOver: graded.reduce((s, r) => s + Math.max(0, r.g.claimed - keys[set][r.inbox].totalRupees), 0),
@@ -38,9 +39,17 @@ export function summarise(dir: string, version: string): Summary[] {
 }
 
 const pct = (a: number, b: number) => (b ? `${Math.round((100 * a) / b)}%` : "n/a");
+/** Full repeats show their pass count and the spread; a repeat cut short by the provider's daily quota shows passed/run. */
+function perRepCell(s: Summary): string {
+  const full = s.perRep.filter((_, i) => s.perRepRuns[i] === s.perRepSize);
+  const cut = s.perRep.map((p, i) => ({ p, n: s.perRepRuns[i] })).filter((x) => x.n !== s.perRepSize);
+  const parts = [full.length > 1 ? `${full.join(", ")} (min ${Math.min(...full)}, max ${Math.max(...full)})` : full.join("")];
+  if (cut.length) parts.push(`incomplete repeat: ${cut.map((x) => `${x.p}/${x.n}`).join(", ")}`);
+  return parts.filter(Boolean).join("; ");
+}
 function table(rows: Summary[]): string {
   const head = "| System | Runs passed | Per repeat (of " + (rows[0]?.perRepSize ?? 0) + ") | Runs that over-claimed | Rupees over-claimed |\n|---|---|---|---|---|\n";
-  return head + rows.map((s) => `| ${s.label} | ${s.passed}/${s.runs} (${pct(s.passed, s.runs)}) | ${s.perRep.length > 1 ? `${s.perRep.join(", ")} (min ${Math.min(...s.perRep)}, max ${Math.max(...s.perRep)})` : s.perRep.join("")} | ${s.overclaims} | ${s.rupeesOver.toLocaleString("en-IN")} |`).join("\n");
+  return head + rows.map((s) => `| ${s.label} | ${s.passed}/${s.runs} (${pct(s.passed, s.runs)}) | ${perRepCell(s)} | ${s.overclaims} | ${s.rupeesOver.toLocaleString("en-IN")} |`).join("\n");
 }
 function grid(rows: Summary[]): string {
   const ids = [...new Set(rows.flatMap((r) => Object.keys(r.perInbox)))].sort();
@@ -68,5 +77,20 @@ if (process.argv[1]?.endsWith("report.mts")) {
     ...(first.length ? ["## First scored run, before any fix", "", "The agent as it stood when the answer key was committed. Kept so the effect of the later fixes is visible.", "", table(first), "", grid(first), ""] : []),
   ].join("\n");
   writeFileSync(here("RESULTS.md"), `${out}\n`);
+
+  // The README carries the three summary tables between two markers; the per-inbox grids stay in RESULTS.md.
+  const block = [
+    "**Current agent, main set (16 inboxes x 5 repeats):**",
+    "",
+    table(main),
+    "",
+    ...(holdout.length ? ["**Current agent, holdout (6 inboxes x 5 repeats), never used to change the agent:**", "", table(holdout), ""] : []),
+    ...(first.length ? ["**First scored run, before any fix (main set):**", "", table(first), ""] : []),
+    "Per-inbox results for every system are in [evals/RESULTS.md](evals/RESULTS.md); the raw runs are in `evals/results/`.",
+  ].join("\n");
+  const readmeUrl = here("../README.md");
+  const readme = readFileSync(readmeUrl, "utf8");
+  const [a, b] = ["<!-- RESULTS:START -->", "<!-- RESULTS:END -->"];
+  if (readme.includes(a) && readme.includes(b)) writeFileSync(readmeUrl, `${readme.slice(0, readme.indexOf(a) + a.length)}\n${block}\n${readme.slice(readme.indexOf(b))}`);
   console.log(out);
 }

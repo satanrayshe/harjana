@@ -4,8 +4,9 @@ import type { Content, ModelClient, ModelTurn, Part } from "./loop";
 
 const BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 // Two small, fast models. A run is 4 to 8 short turns, and the checks in tools.ts hold the model to the evidence.
-// The first has the roomier free per-minute limit; the second takes over if the first is out of quota when a run starts.
-export const DEFAULT_MODELS = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite"];
+// The first has the roomier free per-minute limit. The next takes over if the one before is out of quota when a run
+// starts; each model has its own free daily allowance, so the third keeps the page working on a busy day.
+export const DEFAULT_MODELS = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3-flash-preview"];
 
 export class ModelError extends Error {
   constructor(public code: "quota" | "busy" | "internal", message: string) {

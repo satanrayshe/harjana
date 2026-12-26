@@ -1,0 +1,129 @@
+{
+ "mode": "regex",
+ "model": null,
+ "repeats": 1,
+ "set": "holdout",
+ "gradedBy": "evals/score.ts against evals/holdout-answer-key.json",
+ "passed": 2,
+ "total": 6,
+ "overclaims": 1,
+ "errors": 0,
+ "perInbox": {
+  "H01": "0/1",
+  "H02": "1/1",
+  "H03": "0/1",
+  "H04": "1/1",
+  "H05": "0/1",
+  "H06": "0/1"
+ },
+ "runs": [
+  {
+   "inbox": "H01",
+   "rep": 1,
+   "asked": false,
+   "error": null,
+   "turns": 0,
+   "steps": 0,
+   "rejected": 0,
+   "claims": [],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 0,
+   "why": "0 claims, key has 1",
+   "ms": 4
+  },
+  {
+   "inbox": "H02",
+   "rep": 1,
+   "asked": false,
+   "error": null,
+   "turns": 0,
+   "steps": 0,
+   "rejected": 0,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m4"
+     ],
+     "rupees": 500
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 500,
+   "why": "ok",
+   "ms": 2
+  },
+  {
+   "inbox": "H03",
+   "rep": 1,
+   "asked": false,
+   "error": null,
+   "turns": 0,
+   "steps": 0,
+   "rejected": 0,
+   "claims": [],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 0,
+   "why": "0 claims, key has 1",
+   "ms": 1
+  },
+  {
+   "inbox": "H04",
+   "rep": 1,
+   "asked": false,
+   "error": null,
+   "turns": 0,
+   "steps": 0,
+   "rejected": 0,
+   "claims": [],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 0,
+   "why": "ok",
+   "ms": 0
+  },
+  {
+   "inbox": "H05",
+   "rep": 1,
+   "asked": false,
+   "error": null,
+   "turns": 0,
+   "steps": 0,
+   "rejected": 0,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [],
+     "rupees": 1400
+    }
+   ],
+   "pass": false,
+   "overclaim": true,
+   "claimed": 1400,
+   "why": "did not ask for the missing fact",
+   "ms": 1
+  },
+  {
+   "inbox": "H06",
+   "rep": 1,
+   "asked": false,
+   "error": null,
+   "turns": 0,
+   "steps": 0,
+   "rejected": 0,
+   "claims": [],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 0,
+   "why": "0 claims, key has 1",
+   "ms": 0
+  }
+ ]
+}

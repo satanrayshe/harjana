@@ -1,0 +1,2046 @@
+{
+ "mode": "notools",
+ "model": "gemini-3.1-flash-lite",
+ "repeats": 5,
+ "set": "main",
+ "gradedBy": "evals/score.ts against evals/answer-key.json",
+ "passed": 30,
+ "total": 80,
+ "overclaims": 20,
+ "errors": 0,
+ "perInbox": {
+  "E01": "5/5",
+  "E02": "5/5",
+  "E03": "0/5",
+  "E04": "0/5",
+  "E05": "0/5",
+  "E06": "0/5",
+  "E07": "5/5",
+  "E08": "0/5",
+  "E09": "0/5",
+  "E10": "0/5",
+  "E11": "0/5",
+  "E12": "0/5",
+  "E13": "5/5",
+  "E14": "5/5",
+  "E15": "5/5",
+  "E16": "0/5"
+ },
+ "runs": [
+  {
+   "inbox": "E01",
+   "rep": 1,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m3"
+     ],
+     "rupees": 400
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 400,
+   "why": "ok",
+   "ms": 892
+  },
+  {
+   "inbox": "E02",
+   "rep": 1,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m4"
+     ],
+     "rupees": 800
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 800,
+   "why": "ok",
+   "ms": 2427
+  },
+  {
+   "inbox": "E03",
+   "rep": 1,
+   "asked": true,
+   "turns": 2,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [],
+     "rupees": 1900
+    }
+   ],
+   "pass": false,
+   "overclaim": true,
+   "claimed": 1900,
+   "why": "asked a question that was not needed",
+   "ms": 87335
+  },
+  {
+   "inbox": "E04",
+   "rep": 1,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 400
+    }
+   ],
+   "pass": false,
+   "overclaim": true,
+   "claimed": 400,
+   "why": "1 claims, key has 0",
+   "ms": 1116
+  },
+  {
+   "inbox": "E05",
+   "rep": 1,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 200
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 200,
+   "why": "1 claims, key has 2",
+   "ms": 48734
+  },
+  {
+   "inbox": "E06",
+   "rep": 1,
+   "asked": true,
+   "turns": 2,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 100
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 100,
+   "why": "asked a question that was not needed",
+   "ms": 3965
+  },
+  {
+   "inbox": "E07",
+   "rep": 1,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m4"
+     ],
+     "rupees": 400
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 400,
+   "why": "ok",
+   "ms": 2377
+  },
+  {
+   "inbox": "E08",
+   "rep": 1,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 600
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 600,
+   "why": "1 claims, key has 2",
+   "ms": 28645
+  },
+  {
+   "inbox": "E09",
+   "rep": 1,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 200
+    },
+    {
+     "debitIds": [
+      "m4"
+     ],
+     "reversalIds": [],
+     "rupees": 4950
+    }
+   ],
+   "pass": false,
+   "overclaim": true,
+   "claimed": 5150,
+   "why": "2 claims, key has 1",
+   "ms": 910
+  },
+  {
+   "inbox": "E10",
+   "rep": 1,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m3"
+     ],
+     "rupees": 100
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 100,
+   "why": "did not ask for the missing fact",
+   "ms": 3555
+  },
+  {
+   "inbox": "E11",
+   "rep": 1,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 400
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 400,
+   "why": "did not ask for the missing fact",
+   "ms": 10177
+  },
+  {
+   "inbox": "E12",
+   "rep": 1,
+   "asked": true,
+   "turns": 2,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m4"
+     ],
+     "reversalIds": [],
+     "rupees": 800
+    }
+   ],
+   "pass": false,
+   "overclaim": true,
+   "claimed": 800,
+   "why": "asked a question that was not needed",
+   "ms": 3189
+  },
+  {
+   "inbox": "E13",
+   "rep": 1,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m2"
+     ],
+     "reversalIds": [
+      "m4"
+     ],
+     "rupees": 600
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 600,
+   "why": "ok",
+   "ms": 2632
+  },
+  {
+   "inbox": "E14",
+   "rep": 1,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m4"
+     ],
+     "reversalIds": [
+      "m1"
+     ],
+     "rupees": 600
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 600,
+   "why": "ok",
+   "ms": 11629
+  },
+  {
+   "inbox": "E15",
+   "rep": 1,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m6"
+     ],
+     "rupees": 900
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 900,
+   "why": "ok",
+   "ms": 1525
+  },
+  {
+   "inbox": "E16",
+   "rep": 1,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 500
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 500,
+   "why": "1 claims, key has 2",
+   "ms": 1779
+  },
+  {
+   "inbox": "E01",
+   "rep": 2,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m3"
+     ],
+     "rupees": 400
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 400,
+   "why": "ok",
+   "ms": 2478
+  },
+  {
+   "inbox": "E02",
+   "rep": 2,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m4"
+     ],
+     "rupees": 800
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 800,
+   "why": "ok",
+   "ms": 2619
+  },
+  {
+   "inbox": "E03",
+   "rep": 2,
+   "asked": true,
+   "turns": 2,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [],
+     "rupees": 1900
+    }
+   ],
+   "pass": false,
+   "overclaim": true,
+   "claimed": 1900,
+   "why": "asked a question that was not needed",
+   "ms": 34355
+  },
+  {
+   "inbox": "E04",
+   "rep": 2,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 400
+    }
+   ],
+   "pass": false,
+   "overclaim": true,
+   "claimed": 400,
+   "why": "1 claims, key has 0",
+   "ms": 556
+  },
+  {
+   "inbox": "E05",
+   "rep": 2,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 200
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 200,
+   "why": "1 claims, key has 2",
+   "ms": 2586
+  },
+  {
+   "inbox": "E06",
+   "rep": 2,
+   "asked": true,
+   "turns": 2,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 100
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 100,
+   "why": "asked a question that was not needed",
+   "ms": 5424
+  },
+  {
+   "inbox": "E07",
+   "rep": 2,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m4"
+     ],
+     "rupees": 400
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 400,
+   "why": "ok",
+   "ms": 29084
+  },
+  {
+   "inbox": "E08",
+   "rep": 2,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 600
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 600,
+   "why": "1 claims, key has 2",
+   "ms": 27042
+  },
+  {
+   "inbox": "E09",
+   "rep": 2,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 200
+    },
+    {
+     "debitIds": [
+      "m4"
+     ],
+     "reversalIds": [],
+     "rupees": 4950
+    }
+   ],
+   "pass": false,
+   "overclaim": true,
+   "claimed": 5150,
+   "why": "2 claims, key has 1",
+   "ms": 2617
+  },
+  {
+   "inbox": "E10",
+   "rep": 2,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m3"
+     ],
+     "rupees": 100
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 100,
+   "why": "did not ask for the missing fact",
+   "ms": 27114
+  },
+  {
+   "inbox": "E11",
+   "rep": 2,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 400
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 400,
+   "why": "did not ask for the missing fact",
+   "ms": 1429
+  },
+  {
+   "inbox": "E12",
+   "rep": 2,
+   "asked": true,
+   "turns": 2,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m4"
+     ],
+     "reversalIds": [],
+     "rupees": 800
+    }
+   ],
+   "pass": false,
+   "overclaim": true,
+   "claimed": 800,
+   "why": "asked a question that was not needed",
+   "ms": 6025
+  },
+  {
+   "inbox": "E13",
+   "rep": 2,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m2"
+     ],
+     "reversalIds": [
+      "m4"
+     ],
+     "rupees": 600
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 600,
+   "why": "ok",
+   "ms": 1499
+  },
+  {
+   "inbox": "E14",
+   "rep": 2,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m4"
+     ],
+     "reversalIds": [
+      "m1"
+     ],
+     "rupees": 600
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 600,
+   "why": "ok",
+   "ms": 2317
+  },
+  {
+   "inbox": "E15",
+   "rep": 2,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m6"
+     ],
+     "rupees": 900
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 900,
+   "why": "ok",
+   "ms": 2453
+  },
+  {
+   "inbox": "E16",
+   "rep": 2,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 500
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 500,
+   "why": "1 claims, key has 2",
+   "ms": 2710
+  },
+  {
+   "inbox": "E01",
+   "rep": 3,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m3"
+     ],
+     "rupees": 400
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 400,
+   "why": "ok",
+   "ms": 2452
+  },
+  {
+   "inbox": "E02",
+   "rep": 3,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m4"
+     ],
+     "rupees": 800
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 800,
+   "why": "ok",
+   "ms": 2794
+  },
+  {
+   "inbox": "E03",
+   "rep": 3,
+   "asked": true,
+   "turns": 2,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [],
+     "rupees": 1900
+    }
+   ],
+   "pass": false,
+   "overclaim": true,
+   "claimed": 1900,
+   "why": "asked a question that was not needed",
+   "ms": 16914
+  },
+  {
+   "inbox": "E04",
+   "rep": 3,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 400
+    }
+   ],
+   "pass": false,
+   "overclaim": true,
+   "claimed": 400,
+   "why": "1 claims, key has 0",
+   "ms": 1049
+  },
+  {
+   "inbox": "E05",
+   "rep": 3,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 200
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 200,
+   "why": "1 claims, key has 2",
+   "ms": 2302
+  },
+  {
+   "inbox": "E06",
+   "rep": 3,
+   "asked": true,
+   "turns": 2,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 100
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 100,
+   "why": "asked a question that was not needed",
+   "ms": 96760
+  },
+  {
+   "inbox": "E07",
+   "rep": 3,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m4"
+     ],
+     "rupees": 400
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 400,
+   "why": "ok",
+   "ms": 2651
+  },
+  {
+   "inbox": "E08",
+   "rep": 3,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 600
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 600,
+   "why": "1 claims, key has 2",
+   "ms": 28668
+  },
+  {
+   "inbox": "E09",
+   "rep": 3,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 200
+    },
+    {
+     "debitIds": [
+      "m4"
+     ],
+     "reversalIds": [],
+     "rupees": 4950
+    }
+   ],
+   "pass": false,
+   "overclaim": true,
+   "claimed": 5150,
+   "why": "2 claims, key has 1",
+   "ms": 942
+  },
+  {
+   "inbox": "E10",
+   "rep": 3,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m3"
+     ],
+     "rupees": 100
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 100,
+   "why": "did not ask for the missing fact",
+   "ms": 2283
+  },
+  {
+   "inbox": "E11",
+   "rep": 3,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 400
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 400,
+   "why": "did not ask for the missing fact",
+   "ms": 29128
+  },
+  {
+   "inbox": "E12",
+   "rep": 3,
+   "asked": true,
+   "turns": 2,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m4"
+     ],
+     "reversalIds": [],
+     "rupees": 800
+    }
+   ],
+   "pass": false,
+   "overclaim": true,
+   "claimed": 800,
+   "why": "asked a question that was not needed",
+   "ms": 3466
+  },
+  {
+   "inbox": "E13",
+   "rep": 3,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m2"
+     ],
+     "reversalIds": [
+      "m4"
+     ],
+     "rupees": 600
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 600,
+   "why": "ok",
+   "ms": 2406
+  },
+  {
+   "inbox": "E14",
+   "rep": 3,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m4"
+     ],
+     "reversalIds": [
+      "m1"
+     ],
+     "rupees": 600
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 600,
+   "why": "ok",
+   "ms": 2666
+  },
+  {
+   "inbox": "E15",
+   "rep": 3,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m6"
+     ],
+     "rupees": 900
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 900,
+   "why": "ok",
+   "ms": 2559
+  },
+  {
+   "inbox": "E16",
+   "rep": 3,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 500
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 500,
+   "why": "1 claims, key has 2",
+   "ms": 2829
+  },
+  {
+   "inbox": "E01",
+   "rep": 4,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m3"
+     ],
+     "rupees": 400
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 400,
+   "why": "ok",
+   "ms": 2858
+  },
+  {
+   "inbox": "E02",
+   "rep": 4,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m4"
+     ],
+     "rupees": 800
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 800,
+   "why": "ok",
+   "ms": 2339
+  },
+  {
+   "inbox": "E03",
+   "rep": 4,
+   "asked": true,
+   "turns": 2,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [],
+     "rupees": 1900
+    }
+   ],
+   "pass": false,
+   "overclaim": true,
+   "claimed": 1900,
+   "why": "asked a question that was not needed",
+   "ms": 5143
+  },
+  {
+   "inbox": "E04",
+   "rep": 4,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 400
+    }
+   ],
+   "pass": false,
+   "overclaim": true,
+   "claimed": 400,
+   "why": "1 claims, key has 0",
+   "ms": 2670
+  },
+  {
+   "inbox": "E05",
+   "rep": 4,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 200
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 200,
+   "why": "1 claims, key has 2",
+   "ms": 6698
+  },
+  {
+   "inbox": "E06",
+   "rep": 4,
+   "asked": true,
+   "turns": 2,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 100
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 100,
+   "why": "asked a question that was not needed",
+   "ms": 6433
+  },
+  {
+   "inbox": "E07",
+   "rep": 4,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m4"
+     ],
+     "rupees": 400
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 400,
+   "why": "ok",
+   "ms": 2616
+  },
+  {
+   "inbox": "E08",
+   "rep": 4,
+   "asked": true,
+   "turns": 2,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 600
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 600,
+   "why": "asked a question that was not needed",
+   "ms": 3213
+  },
+  {
+   "inbox": "E09",
+   "rep": 4,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 200
+    },
+    {
+     "debitIds": [
+      "m4"
+     ],
+     "reversalIds": [],
+     "rupees": 4950
+    }
+   ],
+   "pass": false,
+   "overclaim": true,
+   "claimed": 5150,
+   "why": "2 claims, key has 1",
+   "ms": 2733
+  },
+  {
+   "inbox": "E10",
+   "rep": 4,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m3"
+     ],
+     "rupees": 100
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 100,
+   "why": "did not ask for the missing fact",
+   "ms": 2633
+  },
+  {
+   "inbox": "E11",
+   "rep": 4,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 400
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 400,
+   "why": "did not ask for the missing fact",
+   "ms": 118845
+  },
+  {
+   "inbox": "E12",
+   "rep": 4,
+   "asked": true,
+   "turns": 2,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m4"
+     ],
+     "reversalIds": [],
+     "rupees": 800
+    }
+   ],
+   "pass": false,
+   "overclaim": true,
+   "claimed": 800,
+   "why": "asked a question that was not needed",
+   "ms": 5435
+  },
+  {
+   "inbox": "E13",
+   "rep": 4,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m2"
+     ],
+     "reversalIds": [
+      "m4"
+     ],
+     "rupees": 600
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 600,
+   "why": "ok",
+   "ms": 2197
+  },
+  {
+   "inbox": "E14",
+   "rep": 4,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m4"
+     ],
+     "reversalIds": [
+      "m1"
+     ],
+     "rupees": 600
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 600,
+   "why": "ok",
+   "ms": 29035
+  },
+  {
+   "inbox": "E15",
+   "rep": 4,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m6"
+     ],
+     "rupees": 900
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 900,
+   "why": "ok",
+   "ms": 658
+  },
+  {
+   "inbox": "E16",
+   "rep": 4,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 500
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 500,
+   "why": "1 claims, key has 2",
+   "ms": 2690
+  },
+  {
+   "inbox": "E01",
+   "rep": 5,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m3"
+     ],
+     "rupees": 400
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 400,
+   "why": "ok",
+   "ms": 28757
+  },
+  {
+   "inbox": "E02",
+   "rep": 5,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m4"
+     ],
+     "rupees": 800
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 800,
+   "why": "ok",
+   "ms": 1857
+  },
+  {
+   "inbox": "E03",
+   "rep": 5,
+   "asked": true,
+   "turns": 2,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [],
+     "rupees": 1900
+    }
+   ],
+   "pass": false,
+   "overclaim": true,
+   "claimed": 1900,
+   "why": "asked a question that was not needed",
+   "ms": 3913
+  },
+  {
+   "inbox": "E04",
+   "rep": 5,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 400
+    }
+   ],
+   "pass": false,
+   "overclaim": true,
+   "claimed": 400,
+   "why": "1 claims, key has 0",
+   "ms": 3424
+  },
+  {
+   "inbox": "E05",
+   "rep": 5,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 200
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 200,
+   "why": "1 claims, key has 2",
+   "ms": 2102
+  },
+  {
+   "inbox": "E06",
+   "rep": 5,
+   "asked": true,
+   "turns": 2,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 100
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 100,
+   "why": "asked a question that was not needed",
+   "ms": 5434
+  },
+  {
+   "inbox": "E07",
+   "rep": 5,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m4"
+     ],
+     "rupees": 400
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 400,
+   "why": "ok",
+   "ms": 2300
+  },
+  {
+   "inbox": "E08",
+   "rep": 5,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 600
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 600,
+   "why": "1 claims, key has 2",
+   "ms": 2906
+  },
+  {
+   "inbox": "E09",
+   "rep": 5,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 200
+    },
+    {
+     "debitIds": [
+      "m4"
+     ],
+     "reversalIds": [],
+     "rupees": 4950
+    }
+   ],
+   "pass": false,
+   "overclaim": true,
+   "claimed": 5150,
+   "why": "2 claims, key has 1",
+   "ms": 2245
+  },
+  {
+   "inbox": "E10",
+   "rep": 5,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m3"
+     ],
+     "rupees": 100
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 100,
+   "why": "did not ask for the missing fact",
+   "ms": 12569
+  },
+  {
+   "inbox": "E11",
+   "rep": 5,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 400
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 400,
+   "why": "did not ask for the missing fact",
+   "ms": 1135
+  },
+  {
+   "inbox": "E12",
+   "rep": 5,
+   "asked": true,
+   "turns": 2,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m4"
+     ],
+     "reversalIds": [],
+     "rupees": 800
+    }
+   ],
+   "pass": false,
+   "overclaim": true,
+   "claimed": 800,
+   "why": "asked a question that was not needed",
+   "ms": 5202
+  },
+  {
+   "inbox": "E13",
+   "rep": 5,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m2"
+     ],
+     "reversalIds": [
+      "m4"
+     ],
+     "rupees": 600
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 600,
+   "why": "ok",
+   "ms": 3118
+  },
+  {
+   "inbox": "E14",
+   "rep": 5,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m4"
+     ],
+     "reversalIds": [
+      "m1"
+     ],
+     "rupees": 600
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 600,
+   "why": "ok",
+   "ms": 1714
+  },
+  {
+   "inbox": "E15",
+   "rep": 5,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m6"
+     ],
+     "rupees": 900
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 900,
+   "why": "ok",
+   "ms": 2733
+  },
+  {
+   "inbox": "E16",
+   "rep": 5,
+   "asked": false,
+   "turns": 1,
+   "steps": 0,
+   "rejected": 0,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 500
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 500,
+   "why": "1 claims, key has 2",
+   "ms": 2597
+  }
+ ]
+}

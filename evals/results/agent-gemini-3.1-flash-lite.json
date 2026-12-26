@@ -1,0 +1,470 @@
+{
+ "mode": "agent",
+ "model": "gemini-3.1-flash-lite",
+ "repeats": 5,
+ "set": "main",
+ "gradedBy": "evals/score.ts against evals/answer-key.json",
+ "passed": 16,
+ "total": 17,
+ "overclaims": 0,
+ "errors": 0,
+ "perInbox": {
+  "E01": "2/2",
+  "E02": "1/1",
+  "E03": "1/1",
+  "E04": "1/1",
+  "E05": "1/1",
+  "E06": "1/1",
+  "E07": "1/1",
+  "E08": "1/1",
+  "E09": "0/1",
+  "E10": "1/1",
+  "E11": "1/1",
+  "E12": "1/1",
+  "E13": "1/1",
+  "E14": "1/1",
+  "E15": "1/1",
+  "E16": "1/1"
+ },
+ "runs": [
+  {
+   "inbox": "E01",
+   "rep": 1,
+   "asked": false,
+   "steps": 2,
+   "rejected": 0,
+   "turns": 2,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1",
+      "m2"
+     ],
+     "reversalIds": [
+      "m3"
+     ],
+     "rupees": 400
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 400,
+   "why": "ok",
+   "ms": 3577
+  },
+  {
+   "inbox": "E02",
+   "rep": 1,
+   "asked": false,
+   "steps": 2,
+   "rejected": 0,
+   "turns": 2,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m4"
+     ],
+     "rupees": 800
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 800,
+   "why": "ok",
+   "ms": 5580
+  },
+  {
+   "inbox": "E03",
+   "rep": 1,
+   "asked": false,
+   "steps": 3,
+   "rejected": 1,
+   "turns": 3,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [],
+     "rupees": 1300
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 1300,
+   "why": "ok",
+   "ms": 8000
+  },
+  {
+   "inbox": "E04",
+   "rep": 1,
+   "asked": false,
+   "steps": 3,
+   "rejected": 0,
+   "turns": 2,
+   "error": null,
+   "claims": [],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 0,
+   "why": "ok",
+   "ms": 4544
+  },
+  {
+   "inbox": "E05",
+   "rep": 1,
+   "asked": false,
+   "steps": 3,
+   "rejected": 0,
+   "turns": 2,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 200
+    },
+    {
+     "debitIds": [
+      "m3"
+     ],
+     "reversalIds": [
+      "m4"
+     ],
+     "rupees": 100
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 300,
+   "why": "ok",
+   "ms": 7344
+  },
+  {
+   "inbox": "E06",
+   "rep": 1,
+   "asked": false,
+   "steps": 3,
+   "rejected": 0,
+   "turns": 3,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 400
+    },
+    {
+     "debitIds": [
+      "m3"
+     ],
+     "reversalIds": [],
+     "rupees": 600
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 1000,
+   "why": "ok",
+   "ms": 35836
+  },
+  {
+   "inbox": "E07",
+   "rep": 1,
+   "asked": false,
+   "steps": 2,
+   "rejected": 0,
+   "turns": 2,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1",
+      "m2"
+     ],
+     "reversalIds": [
+      "m4",
+      "m5"
+     ],
+     "rupees": 400
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 400,
+   "why": "ok",
+   "ms": 3625
+  },
+  {
+   "inbox": "E08",
+   "rep": 1,
+   "asked": false,
+   "steps": 3,
+   "rejected": 0,
+   "turns": 3,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 600
+    },
+    {
+     "debitIds": [
+      "m3"
+     ],
+     "reversalIds": [],
+     "rupees": 900
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 1500,
+   "why": "ok",
+   "ms": 18797
+  },
+  {
+   "inbox": "E09",
+   "rep": 1,
+   "asked": true,
+   "steps": 6,
+   "rejected": 2,
+   "turns": 6,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 200
+    }
+   ],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 200,
+   "why": "asked a question that was not needed",
+   "ms": 22888
+  },
+  {
+   "inbox": "E10",
+   "rep": 1,
+   "asked": true,
+   "steps": 3,
+   "rejected": 0,
+   "turns": 3,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m3"
+     ],
+     "rupees": 200
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 200,
+   "why": "ok",
+   "ms": 18466
+  },
+  {
+   "inbox": "E11",
+   "rep": 1,
+   "asked": true,
+   "steps": 4,
+   "rejected": 1,
+   "turns": 4,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 700
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 700,
+   "why": "ok",
+   "ms": 38595
+  },
+  {
+   "inbox": "E12",
+   "rep": 1,
+   "asked": false,
+   "steps": 4,
+   "rejected": 1,
+   "turns": 4,
+   "error": null,
+   "claims": [],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 0,
+   "why": "ok",
+   "ms": 8651
+  },
+  {
+   "inbox": "E13",
+   "rep": 1,
+   "asked": false,
+   "steps": 2,
+   "rejected": 0,
+   "turns": 2,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m2"
+     ],
+     "reversalIds": [
+      "m4"
+     ],
+     "rupees": 600
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 600,
+   "why": "ok",
+   "ms": 5504
+  },
+  {
+   "inbox": "E14",
+   "rep": 1,
+   "asked": false,
+   "steps": 2,
+   "rejected": 0,
+   "turns": 2,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m4"
+     ],
+     "reversalIds": [
+      "m1"
+     ],
+     "rupees": 600
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 600,
+   "why": "ok",
+   "ms": 8890
+  },
+  {
+   "inbox": "E15",
+   "rep": 1,
+   "asked": false,
+   "steps": 4,
+   "rejected": 1,
+   "turns": 3,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m6"
+     ],
+     "rupees": 900
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 900,
+   "why": "ok",
+   "ms": 36708
+  },
+  {
+   "inbox": "E16",
+   "rep": 1,
+   "asked": false,
+   "steps": 3,
+   "rejected": 0,
+   "turns": 2,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1"
+     ],
+     "reversalIds": [
+      "m2"
+     ],
+     "rupees": 500
+    },
+    {
+     "debitIds": [
+      "m3"
+     ],
+     "reversalIds": [
+      "m4"
+     ],
+     "rupees": 200
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 700,
+   "why": "ok",
+   "ms": 6084
+  },
+  {
+   "inbox": "E01",
+   "rep": 2,
+   "asked": false,
+   "steps": 2,
+   "rejected": 0,
+   "turns": 2,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1",
+      "m2"
+     ],
+     "reversalIds": [
+      "m3"
+     ],
+     "rupees": 400
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 400,
+   "why": "ok",
+   "ms": 162200
+  }
+ ]
+}
