@@ -66,3 +66,31 @@ describe("findLeaks (server-side refusal)", () => {
     expect(JSON.stringify(findLeaks("sita99@ybl 9876543210"))).not.toMatch(/sita99|9876543210/);
   });
 });
+
+describe("redacting a follow-up answer with the run's existing token map", () => {
+  test("a value seen before gets its old token and a new value gets the next number", () => {
+    const first = redact("paid sita99@ybl from A/c XX1234");
+    const second = redact("sita99@ybl is my sister, her other id is sita@okaxis", first.map);
+    expect(second.text).toBe("[VPA_1] is my sister, her other id is [VPA_2]");
+    expect(second.map["[VPA_1]"]).toBe("sita99@ybl");
+    expect(second.map["[ACCT_1]"]).toBe("XX1234");
+  });
+});
+
+describe("names in awkward places", () => {
+  test("a name that ends a sentence is still removed", () => {
+    const { text } = redact("Rs 1,200.00 debited by IMPS to Rohan Verma. Ref 635012340099. Beneficiary not credited.");
+    expect(text).not.toMatch(/Rohan|Verma/);
+    expect(text).toContain("to [NAME_1]. Ref [REF_1]");
+  });
+  test("a Hinglish alert that names the payee before 'ko' or before the UPI handle", () => {
+    const { text } = redact("Aapke A/c XX4411 se Rs 350.00 kat gaye, UPI se Rohit Sharma (rohit.s91@ybl) ko. Rs 90 Sunita Devi ko bheje gaye.");
+    expect(text).not.toMatch(/Rohit|Sharma|Sunita|Devi/);
+  });
+  test("an initial with a dot stays part of the name", () => {
+    expect(redact("paid to R. Kumar on 01-12-26").text).toBe("paid to [NAME_1] on 01-12-26");
+  });
+  test("a business before a handle is kept", () => {
+    expect(redact("UPI se Sharma Medical Stores (smed@okaxis) ko").text).toContain("Sharma Medical Stores");
+  });
+});

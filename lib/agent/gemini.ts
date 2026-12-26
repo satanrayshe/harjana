@@ -35,7 +35,7 @@ async function callOnce(model: string, contents: Content[], o: GeminiOptions): P
       method: "POST",
       headers: { "content-type": "application/json", "x-goog-api-key": o.apiKey },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(o.timeoutMs ?? 40_000),
+      signal: AbortSignal.timeout(o.timeoutMs ?? 55_000),
     });
   } catch {
     throw new ModelError("busy", `${model}: no response in time`);

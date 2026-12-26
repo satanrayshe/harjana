@@ -16,9 +16,16 @@ const PHONE = /(?<!\d)(?:\+91[\s-]?|91[\s-]?|0)?[6-9]\d{4}[\s-]?\d{5}(?!\d)/g;
 const ACCT_MASK = /(?<![A-Za-z0-9[_])[xX*]+[\s-]?\d{3,}\b/g;
 const ACCT_KEYWORD = /(\b(?:a\/c|acct?|account|card)\s*(?:no\.?|number|ending(?:\s+with)?)?\s*[:-]?\s*)(\d{3,})/gi;
 const LONG_NUMBER = /(?<![\d.,[_A-Za-z])\d{9,}(?!\d)/g;
-const DEAR = /(\bDear\s+)((?:[A-Z][A-Za-z.']+\s?){1,4})/g;
-const PARTY =
-  /(\b(?:to|To|TO|from|From|FROM|by|By|BY|payee|Payee|PAYEE|beneficiary|Beneficiary|BENEFICIARY|towards|Towards|TOWARDS)\s+)((?:(?:Mr|Mrs|Ms|Shri|Smt|Dr)\.?\s+)?[A-Z][A-Za-z.']*(?:\s+[A-Z][A-Za-z.']*){0,3})/g;
+// A name word carries no full stop, so "to Rohan Verma. Ref 123" stops at Verma. Initials ("R. Kumar") are allowed.
+const WORD = String.raw`(?:[A-Z]\.\s*)*[A-Z][A-Za-z']*`;
+const NAME_PHRASE = String.raw`(?:(?:Mr|Mrs|Ms|Shri|Smt|Dr)\.?\s+)?${WORD}(?:\s+${WORD}){0,3}`;
+const DEAR = new RegExp(String.raw`(\bDear\s+)(${NAME_PHRASE})`, "g");
+const PARTY = new RegExp(
+  String.raw`(\b(?:to|To|TO|from|From|FROM|by|By|BY|payee|Payee|PAYEE|beneficiary|Beneficiary|BENEFICIARY|towards|Towards|TOWARDS)\s+)(${NAME_PHRASE})`,
+  "g",
+);
+// Hinglish puts the payee before "ko", and many alerts put it just before the UPI handle.
+const NAME_BEFORE = new RegExp(String.raw`()(${WORD}(?:\s+${WORD}){0,3})(?=\s+(?:ko\b|\(?\[VPA_\d+\]))`, "g");
 
 // Words that mean the phrase after "to/from" is not a person's name.
 const NOT_A_NAME = new Set(
@@ -53,10 +60,18 @@ function classifyParty(phrase: string): "skip" | "name" {
   return "name";
 }
 
-export function redact(input: string): { text: string; map: TokenMap; counts: Record<Kind, number> } {
-  const map: TokenMap = {};
+/** Pass the map from an earlier call to keep its tokens and continue the numbering. */
+export function redact(input: string, known: TokenMap = {}): { text: string; map: TokenMap; counts: Record<Kind, number> } {
+  const map: TokenMap = { ...known };
   const byValue = new Map<string, string>();
   const counts: Record<Kind, number> = { EMAIL: 0, VPA: 0, ACCT: 0, PHONE: 0, REF: 0, NAME: 0 };
+  for (const [t, value] of Object.entries(known)) {
+    const m = /^\[([A-Z]+)_(\d+)\]$/.exec(t);
+    if (!m || !(m[1] in counts)) continue;
+    const kind = m[1] as Kind;
+    byValue.set(`${kind}:${value}`, t);
+    counts[kind] = Math.max(counts[kind], Number(m[2]));
+  }
 
   const token = (kind: Kind, value: string): string => {
     const key = `${kind}:${value}`;
@@ -87,6 +102,7 @@ export function redact(input: string): { text: string; map: TokenMap; counts: Re
   };
   text = text.replace(DEAR, (_m, pre: string, phrase: string) => nameOrKeep(pre, phrase));
   text = text.replace(PARTY, (_m, pre: string, phrase: string) => nameOrKeep(pre, phrase));
+  text = text.replace(NAME_BEFORE, (_m, pre: string, phrase: string) => nameOrKeep(pre, phrase));
 
   return { text, map, counts };
 }

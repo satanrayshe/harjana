@@ -1,4 +1,5 @@
-import { computeClaim } from "@/lib/rules/compute";
+import { computeClaim, isRealDate } from "@/lib/rules/compute";
+import { datesIn } from "@/lib/rules/dates";
 import { citationFor, RULE_IDS, RULES, type RuleId } from "@/lib/rules/table";
 import type { CaseKind, CaseRecord, Msg, Session, ToolOutcome } from "./types";
 
@@ -120,6 +121,29 @@ function recordCase(s: Session, args: Record<string, unknown>): ToolOutcome {
     if (!base.txnDate) return fail("txn_date is required as yyyy-mm-dd.");
     if (base.reversalDate && reversalIds.length === 0) return fail("reversal_date was given but reversal_ids is empty. Cite the message that shows the money coming back, or set reversal_date to null.");
     if (!base.reversalDate && reversalIds.length > 0) return fail("reversal_ids were given but reversal_date is missing.");
+
+    for (const [label, value] of [["txn_date", base.txnDate], ["reversal_date", base.reversalDate]] as const) {
+      if (value && !isRealDate(value)) return fail(`${label} "${value}" is not a real calendar date in yyyy-mm-dd form.`);
+    }
+    // Dates must be written in the cited messages, unless the user has been asked and has answered.
+    if (!s.questionAsked) {
+      const written = (list: string[]) => list.map((id) => `${id}: ${datesIn(byId.get(id)!.text, s.asOf).join(", ") || "none"}`).join("; ");
+      const inDebit = debitIds.flatMap((id) => datesIn(byId.get(id)!.text, s.asOf));
+      const inReversal = reversalIds.flatMap((id) => datesIn(byId.get(id)!.text, s.asOf));
+      if (inDebit.length === 0 && !inReversal.includes(base.txnDate)) {
+        return fail(`There is no date written in ${debitIds.join(", ")}, so txn_date ${base.txnDate} would be a guess. Ask the user for the date with ask_user, or record needs_evidence.`);
+      }
+      if (inDebit.length > 0 && !inDebit.includes(base.txnDate) && !inReversal.includes(base.txnDate)) {
+        return fail(`txn_date ${base.txnDate} is not written in the debit message. Dates found (bank dates are day-first) - ${written(debitIds)}.`);
+      }
+      if (base.reversalDate && !inReversal.includes(base.reversalDate)) {
+        return fail(
+          inReversal.length
+            ? `reversal_date ${base.reversalDate} is not written in the reversal message. Dates found (bank dates are day-first) - ${written(reversalIds)}.`
+            : `There is no date written in ${reversalIds.join(", ")}, so reversal_date would be a guess. Ask the user with ask_user, or record needs_evidence.`,
+        );
+      }
+    }
 
     const debitRefs = new Set(debitIds.flatMap((id) => refsIn(byId.get(id)!.text)));
     const revRefs = reversalIds.flatMap((id) => refsIn(byId.get(id)!.text));
