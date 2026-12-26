@@ -3,8 +3,8 @@
  "model": "gemini-3.1-flash-lite",
  "repeats": 5,
  "gradedBy": "evals/score.ts against evals/answer-key.json",
- "passed": 22,
- "total": 25,
+ "passed": 24,
+ "total": 28,
  "overclaims": 0,
  "errors": 0,
  "perInbox": {
@@ -17,9 +17,9 @@
   "E07": "2/2",
   "E08": "1/2",
   "E09": "2/2",
-  "E10": "1/1",
-  "E11": "0/1",
-  "E12": "1/1",
+  "E10": "2/2",
+  "E11": "0/2",
+  "E12": "2/2",
   "E13": "1/1",
   "E14": "1/1",
   "E15": "1/1",
@@ -654,6 +654,62 @@
    "claimed": 200,
    "why": "ok",
    "ms": 18258
+  },
+  {
+   "inbox": "E10",
+   "rep": 2,
+   "asked": true,
+   "steps": 3,
+   "rejected": 0,
+   "turns": 3,
+   "error": null,
+   "claims": [
+    {
+     "debitIds": [
+      "m1",
+      "m2"
+     ],
+     "reversalIds": [
+      "m3"
+     ],
+     "rupees": 200
+    }
+   ],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 200,
+   "why": "ok",
+   "ms": 37817
+  },
+  {
+   "inbox": "E11",
+   "rep": 2,
+   "asked": false,
+   "steps": 2,
+   "rejected": 0,
+   "turns": 2,
+   "error": null,
+   "claims": [],
+   "pass": false,
+   "overclaim": false,
+   "claimed": 0,
+   "why": "did not ask for the missing fact",
+   "ms": 4305
+  },
+  {
+   "inbox": "E12",
+   "rep": 2,
+   "asked": false,
+   "steps": 1,
+   "rejected": 0,
+   "turns": 1,
+   "error": null,
+   "claims": [],
+   "pass": true,
+   "overclaim": false,
+   "claimed": 0,
+   "why": "ok",
+   "ms": 5408
   }
  ]
 }
