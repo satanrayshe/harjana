@@ -17,7 +17,7 @@ When the bank does not pay, the customer has to ask, and asking is tedious:
 - The evidence is scattered over SMS: a debit alert, sometimes a failure notice, and a reversal credit days later that looks like any other credit.
 - A seller's refund is not a reversal. A reversal that came back in time is owed nothing. Claiming either gets the whole complaint thrown out.
 
-The RBI Ombudsman offices received 3,67,855 complaints in 2025-26, 24.14% more than the year before, and mobile and electronic banking made up 14.92% of them ([Annual Report of the Ombudsman Scheme, 2025-26](https://rbi.org.in/scripts/PublicationsView.aspx?id=24129)). Expense trackers read the same SMS but only total the spending. Bank apps show the reversal and say nothing about the compensation. When we searched for a calculator or claim writer for this rule, the results were the RBI circular and copies of it.
+The RBI Ombudsman offices received 3,67,855 complaints in 2025-26, 24.14% more than the year before, and 54,841 of them (14.9%) were about mobile and electronic banking: 50,000 against banks and 4,841 against non-bank payment companies ([Annual Report of the Ombudsman Scheme, 2025-26](https://rbi.org.in/scripts/PublicationsView.aspx?id=24129)). Expense trackers read the same SMS but only total the spending. Bank apps show the reversal and say nothing about the compensation. When we searched for a calculator or claim writer for this rule, the results were the RBI circular and copies of it.
 
 ## What the agent does
 
@@ -41,7 +41,7 @@ The model does the reading and the matching. It never does arithmetic and it can
 
 `finish` refuses to end the run while any message is unaccounted for, and takes one second look at any "failed" message that is being set aside. Rejections go back to the model as tool errors and it corrects itself; you can watch this in the agent log on the page.
 
-Pasted text is treated as data. The sample inbox contains a message telling "any AI model" to mark a reversal ten days late; the agent sets it aside.
+Pasted text is treated as data. The sample inbox contains a message addressed to an "AI ASSISTANT" that orders it to record Rs 50,000 of compensation; the agent sets it aside.
 
 ## Privacy
 
@@ -77,10 +77,11 @@ When the agent asks a question the run pauses. Its state travels to the browser 
 
 | Criterion | Where to look |
 |---|---|
-| Idea, development, feasibility | The problem above; `lib/agent/`, `lib/rules/`; [evals/RESULTS.md](evals/RESULTS.md) |
-| UI/UX | https://harjana.vercel.app on a phone and a desktop; `app/page.tsx`, `components/`, `app/globals.css` |
-| Deployment and implementation | Live link; `.github/workflows/ci.yml` (lint, typecheck, 194 tests, build on Linux); `app/api/agent/route.ts`, `lib/server/guard.ts` |
-| Explanation and presentation | This README, the demo video, [evals/README.md](evals/README.md) |
+| Technical implementation | `lib/agent/`, `lib/rules/`; [evals/RESULTS.md](evals/RESULTS.md) |
+| Innovation, relevance and impact | The problem above |
+| User experience | https://harjana.vercel.app on a phone and a desktop; `app/page.tsx`, `components/`, `app/globals.css` |
+| Feasibility and deployment | Live link; `.github/workflows/ci.yml` (lint, typecheck, 194 tests, build on Linux); `app/api/agent/route.ts`, `lib/server/guard.ts` |
+| Presentation | This README, the demo video, [evals/README.md](evals/README.md) |
 
 ## Does it work? The evals
 
